@@ -1,0 +1,25 @@
+{
+  "name": "4分化训练 · 动图打卡表",
+  "short_name": "4分化打卡",
+  "description": "4周循环4分化训练动图打卡表，支持离线缓存与进度统计。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6F8",
+  "theme_color": "#1F3A4D",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

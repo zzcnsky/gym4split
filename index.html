@@ -1,0 +1,3307 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="4分化打卡">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="theme-color" id="theme-color-meta" content="#1F3A4D">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>4分化训练 · 精简动图打卡表 v2</title>
+<style>
+  :root {
+    color-scheme: light;
+    --primary: #1F3A4D;
+    --accent: #2E6B62;
+    --accent-soft: #E5F0ED;
+    --accent-text: #1F5149;
+    --amber: #C48B3B;
+    --bg: #F4F6F8;
+    --card: #FFFFFF;
+    --input-bg: #FCF9F0;
+    --text: #182530;
+    --muted: #5C6B77;
+    --border: #E0E6EC;
+    --ok-bg: #E2F0E6;
+    --ok-text: #1E5B38;
+    --warn-bg: #FCF0D4;
+    --warn-text: #855700;
+    --bad-bg: #F8E3E3;
+    --bad-text: #8C2B2B;
+    --muscle-bg: #EBF2F7;
+    --muscle-text: #1E425E;
+    --protect-bg: #FDF7EC;
+    --protect-border: #EDD4A6;
+    --protect-text: #6E470B;
+    --done-card: #F2F8F4;
+    --done-border: #B8D8C2;
+    --nav-bg: rgba(31, 58, 77, 0.96);
+    --tab-bg: rgba(255, 255, 255, 0.92);
+    --shadow: 0 2px 10px rgba(31, 58, 77, 0.06);
+    --radius: 14px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #152836;
+    --accent: #4BA396;
+    --accent-soft: #1B3330;
+    --accent-text: #84D4C7;
+    --amber: #E0A854;
+    --bg: #0E151B;
+    --card: #18222B;
+    --input-bg: #232D2B;
+    --text: #EDF2F6;
+    --muted: #93A4B3;
+    --border: #263440;
+    --ok-bg: #173324;
+    --ok-text: #73D195;
+    --warn-bg: #362912;
+    --warn-text: #F0BC65;
+    --bad-bg: #381C1C;
+    --bad-text: #ED8282;
+    --muscle-bg: #1B2C3B;
+    --muscle-text: #8FC4EC;
+    --protect-bg: #2B2314;
+    --protect-border: #5C4620;
+    --protect-text: #F2C97D;
+    --done-card: #162920;
+    --done-border: #2D5A41;
+    --nav-bg: rgba(16, 26, 35, 0.96);
+    --tab-bg: rgba(24, 34, 43, 0.92);
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html {
+    background-color: var(--bg);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(68px + var(--safe-top));
+    scroll-padding-bottom: calc(92px + var(--safe-bottom));
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    line-height: 1.42;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  body.modal-open {
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg);
+    position: relative;
+    padding-bottom: calc(88px + var(--safe-bottom));
+    box-shadow: 0 0 32px rgba(0, 0, 0, 0.08);
+  }
+
+  .boot-error-banner {
+    display: none;
+    margin: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid #C94A4A;
+    background: #FDECEC;
+    color: #7D1F1F;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .boot-error-banner.show { display: block; }
+  .noscript-banner {
+    margin: 14px 12px 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid #EDD4A6;
+    background: #FDF7EC;
+    color: #6E470B;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .offline-status {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  h1, h3 { text-wrap: balance; }
+
+  /* 顶部导航 */
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--nav-bg);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    color: #FFFFFF;
+    padding: calc(8px + var(--safe-top)) calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .top-title { min-width: 0; }
+  .top-title h1 { margin: 0; font-size: 16px; font-weight: 700; }
+  .top-title .sub { font-size: 11px; opacity: 0.82; margin-top: 1px; }
+
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    font-size: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  .tab-page { display: none; padding: 10px calc(12px + var(--safe-right)) 18px calc(12px + var(--safe-left)); animation: fadeUp 0.14s ease; }
+  .tab-page.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0.7; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 胶囊切换器 */
+  .pill-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    background: var(--card);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 8px;
+  }
+  .pill-btn {
+    min-height: 46px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 3px 2px;
+  }
+  .pill-btn .sub-pill { font-size: 9.5px; font-weight: 600; opacity: 0.84; white-space: nowrap; }
+  .pill-btn .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); margin-top: 1px; }
+  .pill-btn .dot.done { background: var(--ok-text); }
+  .pill-btn .dot.part { background: var(--warn-text); }
+  .pill-btn.active { background: var(--primary); color: #FFFFFF; }
+  [data-theme="dark"] .pill-btn.active { background: var(--accent); color: #0E151B; }
+  .pill-btn.active .dot { background: rgba(255, 255, 255, 0.85); }
+
+  /* 自定义日期胶囊按钮 */
+  .date-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .date-pill-btn:active { transform: scale(0.96); }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--card);
+    padding: 3px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .filter-btn {
+    min-height: 40px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .filter-btn.active { background: var(--accent-soft); color: var(--accent-text); }
+  .filter-bar.mini { margin-bottom: 6px; }
+  .filter-bar.mini .filter-btn { min-height: 36px; font-size: 11.5px; }
+
+  .prog-bar {
+    width: 100%;
+    height: 7px;
+    background: var(--bg);
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #3D9970);
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+
+  .batch-row { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; margin-bottom: 8px; }
+  .batch-btn {
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 6px;
+  }
+  .batch-btn.ok { border-color: var(--done-border); color: var(--ok-text); background: var(--ok-bg); }
+  .batch-btn.active-toggle { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    white-space: nowrap;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+  .badge.bad { background: var(--bad-bg); color: var(--bad-text); }
+  .badge.main { background: #FBE9DC; color: #9A4117; }
+  [data-theme="dark"] .badge.main { background: #3D2315; color: #F7AE82; }
+  .badge.todo { background: transparent; color: var(--muted); border: 1px solid var(--amber); }
+
+  /* 周小结 */
+  .summary-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sum-item { background: var(--bg); border-radius: 10px; padding: 7px 4px; text-align: center; }
+  .sum-val { font-size: 14px; font-weight: 800; color: var(--text); }
+  .sum-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  .empty-state {
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 22px 14px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+
+  /* 一排 7 天日历切换条（支持拖拽互换） */
+  .day-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    background: var(--card);
+    padding: 4px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 6px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .day-pill {
+    min-height: 60px;
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 9px;
+    padding: 4px 1px;
+    cursor: grab;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .day-pill.dragging-src {
+    opacity: 0.32;
+    border-style: dashed;
+    border-color: var(--accent);
+  }
+  .day-pill.drag-over {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: scale(1.06);
+  }
+  .day-pill.drag-over .dp-tag { color: var(--accent-text); }
+  .day-drag-ghost {
+    position: fixed;
+    z-index: 200;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 8px 24px rgba(16, 26, 35, 0.28);
+    background: var(--primary);
+    color: #FFFFFF;
+    border-radius: 10px;
+    opacity: 0.94;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+  }
+  .day-drag-ghost .dp-tag { color: inherit; }
+  .day-drag-ghost .dp-dot { background: rgba(255, 255, 255, 0.85); }
+  [data-theme="dark"] .day-drag-ghost {
+    background: var(--accent);
+    color: #0E151B;
+  }
+  [data-theme="dark"] .day-drag-ghost .dp-dot { background: rgba(14, 21, 27, 0.75); }
+  .strip-hint-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 3px;
+    margin-bottom: 9px;
+    font-size: 11px;
+    color: var(--muted);
+    min-height: 20px;
+  }
+  .strip-hint-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .strip-hint-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .strip-hint-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--accent-text);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .strip-hint-btn:active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .day-pill.today-ring { border-color: var(--accent); }
+  .day-pill.rest .dp-tag { opacity: 0.72; }
+  .day-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+  [data-theme="dark"] .day-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0E151B;
+  }
+  .dp-wk { font-size: 10.5px; font-weight: 700; line-height: 1.1; }
+  .dp-tag { font-size: 10.5px; font-weight: 700; color: var(--text); line-height: 1.1; }
+  .day-pill.active .dp-tag { color: inherit; }
+  .dp-md { font-size: 9px; opacity: 0.78; line-height: 1.1; white-space: nowrap; }
+  .dp-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); margin-top: 1px; }
+  .dp-dot.done { background: var(--ok-text); }
+  .dp-dot.part { background: var(--warn-text); }
+  .day-pill.active .dp-dot { background: rgba(255, 255, 255, 0.85); }
+  [data-theme="dark"] .day-pill.active .dp-dot { background: rgba(14, 21, 27, 0.75); }
+
+  .day-header-card {
+    padding: 11px 12px;
+    margin-bottom: 8px;
+  }
+  .day-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .day-header-title {
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .day-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .day-video-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .day-video-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .video-link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    min-height: 26px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .video-link-pill:active {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 10px 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .section-label:first-child { margin-top: 2px; }
+
+  /* 休息日专属面板 */
+  .rest-panel {
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .rest-panel-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent-text);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .home-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .home-chip {
+    min-height: 36px;
+    padding: 4px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .home-chip.active { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-text); }
+
+  /* 统一 16px 防止 iOS 自动缩放 */
+  input[type="number"], input[type="text"], input[type="date"], textarea {
+    font-size: 16px !important;
+    font-family: inherit;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 10px;
+    min-height: 42px;
+    outline: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="date"] {
+    display: block;
+    text-align: left;
+  }
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(46, 107, 98, 0.16);
+  }
+  textarea { min-height: 54px; resize: vertical; }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-btn {
+    min-height: 40px;
+    padding: 5px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .chip-btn.active { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-text); }
+  .chip-btn.active.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-text); }
+  .chip-btn.active.bad { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-text); }
+
+  .diet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .diet-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 10px;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .diet-card.ok { background: var(--ok-bg); border-color: var(--ok-text); color: var(--ok-text); }
+  .diet-card.warn { background: var(--warn-bg); border-color: var(--warn-text); color: var(--warn-text); }
+  .diet-card.bad { background: var(--bad-bg); border-color: var(--bad-text); color: var(--bad-text); }
+
+  .cardio-row { display: grid; grid-template-columns: repeat(4, 44px) 1fr; gap: 5px; align-items: center; }
+  .cardio-chip {
+    min-height: 40px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cardio-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 34px;
+    padding: 0 4px;
+    cursor: pointer;
+  }
+
+  /* 勾选按钮 */
+  .check-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .check-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 2px solid var(--amber);
+    background: var(--card);
+    color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 900;
+    transition: all 0.14s ease;
+  }
+  .check-btn.checked .check-box {
+    background: var(--ok-text);
+    border-color: var(--ok-text);
+    color: #FFFFFF;
+  }
+  [data-theme="dark"] .check-btn.checked .check-box { color: #0E151B; }
+
+  /* 训练页热身展示区（默认展开，完全不计入打卡） */
+  .warmup-section {
+    background: var(--protect-bg);
+    border: 1px solid var(--protect-border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .warmup-sec-head {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--protect-text);
+  }
+  .warmup-section.open .warmup-sec-head { border-bottom: 1px dashed var(--protect-border); }
+  .warmup-toggle-btn {
+    border: 1px solid var(--protect-border);
+    background: var(--card);
+    color: var(--protect-text);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .warmup-acc-body { padding: 10px; }
+  .warmup-note-tip {
+    font-size: 11.5px;
+    color: var(--protect-text);
+    opacity: 0.9;
+    margin-bottom: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(196, 139, 59, 0.12);
+  }
+  .formal-sec-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 4px 2px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* 动作卡片 */
+  .ex-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .ex-card.is-done { background: var(--done-card); border-color: var(--done-border); }
+  .ex-card.is-warm { border-left: 3px solid var(--amber); margin-bottom: 8px; box-shadow: none; }
+  .ex-card.is-warm:last-child { margin-bottom: 0; }
+  .ex-top { display: flex; align-items: flex-start; gap: 4px; }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+  .ex-name { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+  .ex-card.is-done .ex-name { text-decoration: line-through; opacity: 0.62; }
+  .ex-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+  /* 媒体切换栏 */
+  .media-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 8px;
+    margin-bottom: 5px;
+  }
+  .media-seg { display: flex; gap: 5px; }
+  .media-pill {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .media-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  [data-theme="dark"] .media-pill.active { color: #0E151B; }
+  .media-hint { font-size: 10.5px; color: var(--muted); }
+
+  /* 慢速动图区（固定比例防抖动，视口按需切换动图） */
+  .ex-img-box {
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #101820;
+    position: relative;
+    cursor: pointer;
+    width: 100%;
+    aspect-ratio: 240 / 270;
+    max-height: 270px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ex-img-box img {
+    width: 100%;
+    height: 100%;
+    max-height: 270px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .ex-img-zoom-hint {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    background: rgba(20, 32, 42, 0.78);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  /* 4张分解静图 2x2 网格 */
+  .static-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .static-cell {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    aspect-ratio: 220 / 248;
+  }
+  .static-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .static-step-badge {
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    right: 5px;
+    background: rgba(16, 26, 35, 0.78);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .static-zoom-dot {
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+    background: rgba(16, 26, 35, 0.72);
+    color: #FFFFFF;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .swap-bar { margin-top: 6px; display: flex; gap: 6px; }
+  .swap-pill {
+    flex: 1;
+    min-height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .swap-pill.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .muscle-bar {
+    margin-top: 7px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--muscle-bg);
+    color: var(--muscle-text);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .rest-tip-bar {
+    margin-top: 6px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .protect-box {
+    margin-top: 6px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--protect-bg);
+    border: 1px solid var(--protect-border);
+    color: var(--protect-text);
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+
+  .ex-body { margin-top: 7px; }
+  .prev-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 5px 9px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .copy-btn {
+    min-height: 32px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ex-inputs { display: grid; grid-template-columns: 1fr 108px; gap: 6px; margin-bottom: 6px; }
+  .ex-status-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .st-mini {
+    min-height: 42px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .st-mini.up.active { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-text); }
+  .st-mini.eq.active { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-text); }
+  .st-mini.dn.active { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-text); }
+
+  /* 统计页 */
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px; box-shadow: var(--shadow); }
+  .kpi-val { font-size: 20px; font-weight: 800; color: var(--primary); }
+  [data-theme="dark"] .kpi-val { color: var(--accent); }
+  .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .kpi-sub { font-size: 11px; color: var(--accent-text); font-weight: 600; margin-top: 2px; }
+
+  .comp-row { margin-top: 8px; }
+  .comp-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; font-weight: 600; }
+
+  /* 折叠速查抽屉 */
+  details.acc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  details.acc summary {
+    list-style: none;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.acc summary::-webkit-details-marker { display: none; }
+  details.acc[open] summary { border-bottom: 1px dashed var(--border); }
+  .acc-body { padding: 10px 12px; font-size: 12px; color: var(--text); }
+  .acc-body ul { margin: 0; padding-left: 16px; }
+  .acc-body li { margin-bottom: 5px; }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .data-table th, .data-table td { padding: 6px 5px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  .data-table th { color: var(--muted); font-weight: 700; background: var(--bg); }
+
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .btn {
+    min-height: 42px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+  [data-theme="dark"] .btn.primary { background: var(--accent); color: #0E151B; border-color: var(--accent); }
+  .btn.danger { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-text); }
+
+  /* 底部精简 2 Tab（移除 translateX 以规避 iOS 26 Safari Liquid Glass 固定栏漂移） */
+  .bottom-tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 480px;
+    z-index: 40;
+    background: var(--tab-bg);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    padding: 6px calc(10px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(10px + var(--safe-left));
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .tab-btn {
+    min-height: 48px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 11px;
+    cursor: pointer;
+  }
+  .tab-btn .ico { font-size: 18px; line-height: 1.1; }
+  .tab-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+  /* 大图/动图放大灯箱 */
+  .lightbox-mask {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    inset: 0;
+    background: rgba(10, 16, 22, 0.88);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    z-index: 150;
+    align-items: center;
+    justify-content: center;
+    padding: calc(14px + var(--safe-top)) calc(12px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(12px + var(--safe-left));
+  }
+  .lightbox-mask.show { display: flex; }
+  .lightbox-box {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    max-height: 90dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .lightbox-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .lightbox-title { font-size: 14.5px; font-weight: 800; color: var(--text); min-width: 0; }
+  .lightbox-close {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .lightbox-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .lightbox-img {
+    width: 100%;
+    max-height: 50vh;
+    max-height: 50dvh;
+    object-fit: contain;
+    border-radius: 11px;
+    background: #101820;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .lb-step-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .lb-step-label {
+    flex: 1;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .lb-nav-btn {
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lb-thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .lb-thumb {
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    padding: 0;
+    background: var(--bg);
+    cursor: pointer;
+    position: relative;
+    aspect-ratio: 220 / 248;
+  }
+  .lb-thumb.active { border-color: var(--accent); }
+  .lb-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lb-thumb-num {
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    background: rgba(16, 26, 35, 0.8);
+    color: #FFFFFF;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  /* 弹窗 & 日期联动预览 */
+  .modal-mask {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.52);
+    z-index: 140;
+    align-items: flex-end;
+    justify-content: center;
+    padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+  }
+  .modal-mask.show { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 460px;
+    max-height: 88vh;
+    max-height: 88dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .quick-chip {
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .date-preview {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .date-preview-title { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 7px; }
+  .date-preview-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .dp-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .dp-item.current { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+
+  .toast {
+    position: fixed;
+    top: calc(60px + var(--safe-top));
+    left: 16px;
+    right: 16px;
+    margin: 0 auto;
+    width: -webkit-fit-content;
+    width: fit-content;
+    max-width: calc(100% - 32px - var(--safe-left) - var(--safe-right));
+    transform: translateY(-8px);
+    background: rgba(21, 40, 54, 0.94);
+    color: #FFFFFF;
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    z-index: 160;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    text-align: center;
+    white-space: normal;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* 横屏与小屏适配 */
+  @media (max-width: 390px) {
+    .day-strip { gap: 2px; padding: 3px; }
+    .day-pill { min-height: 56px; padding: 3px 0; }
+    .dp-wk, .dp-tag { font-size: 10px; }
+    .dp-md { font-size: 8.5px; }
+    .ex-inputs { grid-template-columns: 1fr 96px; }
+    .cardio-row { grid-template-columns: repeat(4, 40px) 1fr; }
+    .batch-row { grid-template-columns: 1fr 1fr 1.15fr; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .lightbox-mask { align-items: flex-start; overflow-y: auto; }
+    .lightbox-img { max-height: 56dvh; }
+    .ex-img-box { max-height: 240px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- 顶部导航 -->
+  <header class="top-nav">
+    <div class="top-title">
+      <h1>4分化训练 · 动图打卡表</h1>
+      <div class="sub">4周循环 · 慢速全程动图 + 4图分解 · 热身不计打卡</div>
+    </div>
+    <button class="icon-btn" id="theme-btn" aria-label="切换深浅模式">🌙</button>
+  </header>
+
+  <div id="js-guard-banner" class="noscript-banner">
+    <b>当前预览环境禁用了脚本：</b>在微信、QQ 或苹果“文件”App 中直接点开本地网页时，系统会拦截交互脚本。请使用 <b>Safari 浏览器</b>打开本网页的在线网址（打开后点“分享 → 添加到主屏幕”即可离线像 App 一样使用）。
+  </div>
+  <div id="boot-error-banner" class="boot-error-banner" role="alert"></div>
+
+  <!-- 1. 训练打卡 Tab（合并原打卡与训练，一页直达） -->
+  <main id="page-main" class="tab-page active">
+    <div class="pill-row" id="wk-pills"></div>
+
+    <div class="card" style="padding:10px 12px;margin-bottom:8px;">
+      <div class="card-title" style="margin-bottom:6px;">
+        <span id="wk-sum-title">第 1 周进度</span>
+        <button type="button" class="date-pill-btn" id="wk-range-btn" title="自定义本周起始日期，其余周自动推进">
+          <span>📅</span><span id="wk-range-text">12/28 - 1/3</span><span>✎</span>
+        </button>
+      </div>
+      <div class="summary-strip" id="wk-sum-strip"></div>
+    </div>
+
+    <div class="day-strip" id="day-strip"></div>
+    <div class="strip-hint-row" id="strip-hint-row"></div>
+    <div id="day-content"></div>
+  </main>
+
+  <!-- 2. 统计与速查 Tab（无体重/腰围，极简清爽） -->
+  <main id="page-stats" class="tab-page">
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <div class="card" id="ex-completion-card"></div>
+
+    <div class="card">
+      <div class="card-title">每周打卡统计（训练 / 蛋白 / 睡眠）</div>
+      <div id="bar-chart-wrap"></div>
+    </div>
+
+    <details class="acc">
+      <summary><span>🏋️ 器械对照与休息日指南</span><span class="badge">点击展开</span></summary>
+      <div class="acc-body">
+        <ul>
+          <li><b>靠柱无头枕 FORWARD 挂片机</b> → 坐姿器械推肩（D1 动作 4 / D4 动作 2 平替，把位齐下巴~耳垂，肩紧改下方斜握）。</li>
+          <li><b>靠窗带头枕 FORWARD 挂片机</b> → 上斜器械卧推（D1 动作 3，下背主动顶紧靠垫防翻肋）。</li>
+          <li><b>Royal Rise 蝴蝶机</b> → 正坐平替 D1 高位夹胸 / 反坐练 D4 坐姿反向飞鸟。</li>
+          <li><b>休息日原则：</b>安排腹肌 + 20~40 分钟轻中强度有氧；碎片时间练居家远固定 5 动作（俯卧撑 / 引体 / 双杠 / 靠墙倒立 / 健腹轮）。</li>
+          <li><b>节奏与减载：</b>推拉正式组慢放快推；连续练 4~6 周明显乏力时，减载 1 周至 60%~70% 重量恢复。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary><span>🍱 外食微增肌速查（~2525 kcal · 蛋白 135g）</span><span class="badge ok">点击展开</span></summary>
+      <div class="acc-body">
+        <table class="data-table">
+          <thead><tr><th>餐次</th><th>常见外食组合</th><th>蛋白 / 热量</th></tr></thead>
+          <tbody>
+            <tr><td><b>早</b></td><td>大馒头/贝果 + 2颗卤蛋 + 250ml纯奶</td><td>31g · 629</td></tr>
+            <tr><td><b>午</b></td><td>沙县去皮鸡腿饭 + 1颗卤蛋/香干</td><td>42g · 733</td></tr>
+            <tr><td><b>加</b></td><td>即食鸡胸100g + 香蕉 + 2片吐司</td><td>30g · 405</td></tr>
+            <tr><td><b>晚</b></td><td>清汤麻辣烫(牛肉/虾120g+豆腐+菜) + 米饭</td><td>36g · 682</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:6px;color:var(--muted);font-size:11.5px;">
+          下单备注“少油少汁/不喝汤”；饮水 <b>2.3~2.8L/天</b>；休息日蛋白不减。
+        </div>
+      </div>
+    </details>
+
+    <div class="card">
+      <div class="card-title">日期设置与数据备份</div>
+      <label for="p-start" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">第 1 周起始日期（修改后 4 周自动推进）</label>
+      <input type="date" id="p-start">
+      <div class="btn-grid">
+        <button class="btn primary" id="btn-export-json">导出 JSON 备份</button>
+        <button class="btn" id="btn-import-json">导入 JSON 备份</button>
+        <button class="btn" id="btn-export-csv">导出 CSV 表格</button>
+        <button class="btn danger" id="btn-reset-all">重置全部数据</button>
+      </div>
+      <input type="file" id="file-import" accept=".json,application/json,text/plain" style="display:none;">
+      <div class="offline-status" id="offline-status">📶 离线缓存准备中...</div>
+    </div>
+  </main>
+
+  <!-- 底部精简 2 Tab -->
+  <nav class="bottom-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="main"><span class="ico">🏋️</span><span>训练打卡</span></button>
+    <button class="tab-btn" data-tab="stats"><span class="ico">📊</span><span>统计</span></button>
+  </nav>
+</div>
+
+<!-- 大图/动图放大灯箱 -->
+<div class="lightbox-mask" id="lightbox-modal">
+  <div class="lightbox-box">
+    <div class="lightbox-head">
+      <div class="lightbox-title" id="lb-title">动作示范</div>
+      <button class="lightbox-close" id="lb-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="lightbox-tabs">
+      <button class="swap-pill active" id="lb-tab-anim">▶ 慢速动图</button>
+      <button class="swap-pill" id="lb-tab-static">🖼 4张分解静图</button>
+    </div>
+    <img class="lightbox-img" id="lb-img" src="" alt="动作示范">
+    <div id="lb-static-controls" style="display:none;">
+      <div class="lb-step-bar">
+        <button type="button" class="lb-nav-btn" id="lb-prev-btn">‹ 上一步</button>
+        <div class="lb-step-label" id="lb-step-label">第 1/4 步</div>
+        <button type="button" class="lb-nav-btn" id="lb-next-btn">下一步 ›</button>
+      </div>
+      <div class="lb-thumbs" id="lb-thumbs"></div>
+    </div>
+    <div class="muscle-bar" id="lb-muscle"></div>
+    <div class="rest-tip-bar" id="lb-rest"></div>
+    <div class="protect-box" id="lb-protect"></div>
+  </div>
+</div>
+
+<!-- 自定义日期弹窗 -->
+<div class="modal-mask" id="date-modal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 6px;font-size:16px;" id="date-modal-title">自定义第 1 周起始日期</h3>
+    <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">设置当前周第 1 天，其余 3 周按每 7 天自动向前/向后联动推进。</p>
+    <input type="date" id="custom-date-input">
+    <div class="quick-row">
+      <button type="button" class="quick-chip" id="btn-date-this-mon">对齐本周一</button>
+      <button type="button" class="quick-chip" id="btn-date-next-mon">下周一开始</button>
+      <button type="button" class="quick-chip" id="btn-date-today">从今天开始</button>
+    </div>
+    <div class="date-preview">
+      <div class="date-preview-title">4 周日期自动联动预览</div>
+      <div class="date-preview-grid" id="date-preview-grid"></div>
+    </div>
+    <div class="btn-grid">
+      <button class="btn" id="date-cancel">取消</button>
+      <button class="btn primary" id="date-save">保存并自动推进</button>
+    </div>
+  </div>
+</div>
+
+<!-- 重置弹窗 -->
+<div class="modal-mask" id="reset-modal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;font-size:16px;">确认重置全部数据？</h3>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">将清空 4 周打卡、勾选、休息日记录与动作重量备注，建议先导出 JSON 备份。</p>
+    <div class="btn-grid">
+      <button class="btn" id="reset-cancel">取消</button>
+      <button class="btn danger" id="reset-confirm">确认重置</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已保存</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'gym4split_v5_state';
+  const LEGACY_KEYS = ['gym4split_v4_slim_state', 'gym4split_v3_tan_state', 'gym4split_v2_state'];
+
+  // 启动首行立即隐藏静态预览拦截提示条
+  const guardEl = document.getElementById('js-guard-banner');
+  if (guardEl) guardEl.style.display = 'none';
+
+  // 仅保留轻量的步骤标签元数据，图片与动图直接走相对路径并由 Service Worker 离线缓存
+  const MEDIA_META = {
+    "d1_1": ["1.挺胸展开","2.弧线内夹","3.夹向大腿根","4.慢放还原"],
+    "d1_2": ["1.挺胸下放位","2.收紧找胸感","3.虎口承重起","4.推起顶峰位"],
+    "d1_3": ["1.顶垫起始","2.慢放下拉","3.底端拉伸","4.沿轨快推"],
+    "d1_4": ["1.起始位(把位齐耳)","2.上推轨迹(收敛发力)","3.顶峰位(肘留微屈)","4.慢放控制(沉肩回耳)"],
+    "d1_5": ["1.大臂贴头起","2.伸肘上推","3.顶峰伸直","4.慢放控肘"],
+    "d1_w1": ["1.前伸保持张力","2.向远端拉开","3.外展顶峰收紧","4.小幅回放不断力"],
+    "d1_w1_ring": ["1.握紧前伸拉紧","2.伸直上举过顶","3.后绕小幅停住","4.原路绕回前侧"],
+    "d1_w2": ["1.倒V折刀起","2.前倾下放","3.底端蓄力","4.斜向推回"],
+    "d2_1": ["1.扣腕前引起","2.肩伸下压","3.压至2/3停","4.慢放不耸肩"],
+    "d2_2": ["1.撑凳前伸","2.中立后拉","3.背阔顶峰","4.慢放对抗"],
+    "d2_3": ["1.脚在前悬垂","2.虎口启动拉","3.顶峰过杠","4.慢放不掉肩"],
+    "d2_4": ["1.腿直微倾起","2.斜下向肚脐","3.下沿收紧","4.慢放不弯腰"],
+    "d2_5": ["1.45°握高伸","2.垂直下拉","3.收紧外沿","4.坐实慢回"],
+    "d2_6": ["1.大臂略前起","2.屈肘顶峰收","3.控速下放","4.再次弯举收紧"],
+    "d2_w1": ["1.跪姿撑肘","2.撑起肩胛","3.后推深拉","4.屈伸还原"],
+    "d2_w2": ["1.肘抵墙定位","2.推墙前引","3.转体对抗","4.大圆肌深拉"],
+    "d3_1": ["1.贴腰打开","2.内收发力","3.夹紧顶峰","4.离心慢开"],
+    "d3_2": ["1.单腿稳站","2.吸气屈髋","3.底端平视地","4.呼气还原"],
+    "d3_3": ["1.直立准备","2.后撤深蹲","3.后腿伸膝推","4.回正站稳"],
+    "d3_4": ["1.屈髋内旋","2.蹬转启动","3.斜上爆发推","4.缓冲回落"],
+    "d3_5": ["1.前掌踩死下","2.垂直提踵","3.顶峰收缩","4.控速回落"],
+    "d3_w1": ["1.弓步穿手","2.吸气上旋","3.双手撑地","4.后推拉后侧"],
+    "d3_w2": ["1.单腿屈髋","2.静态划船","3.提膝准备","4.上推稳定"],
+    "d4_1": ["1.胸贴垫起","2.抬肘外展","3.后束顶峰","4.慢放不松力"],
+    "d4_2": ["1.高位起始","2.下放至口鼻","3.核心绷紧推","4.顶峰锁定"],
+    "d4_3": ["1.垫头中段起","2.肘微上前拉","3.面拉顶峰","4.控速还原"],
+    "d4_4": ["1.对握挺胸起","2.流畅前举","3.齐肩顶峰","4.慢放不松肩"],
+    "d4_5b": ["1.大臂抵膝起","2.勾腕弯举","3.外旋顶峰","4.慢放留微屈"],
+    "d4_w2": ["1.倒V折刀起","2.前下斜落","3.底端蓄力","4.后上斜推"],
+    "d4_w3": ["1.俯卧垂臂","2.拇指朝上Y","3.抬高屈肘","4.保持前推"]
+  };
+
+  let animObserver = null;
+
+  function showFatalError(msg) {
+    const el = document.getElementById('boot-error-banner');
+    if (!el) return;
+    el.innerHTML = '<b>页面初始化出错：</b>' + escHtml(msg) + '<br><span style="font-size:12px;opacity:.85;">请尝试刷新或用 Safari 打开此网页。</span>';
+    el.classList.add('show');
+  }
+
+  window.addEventListener('error', function(e) {
+    const m = (e && e.message) ? e.message : '未知脚本错误';
+    const wp = document.getElementById('wk-pills');
+    if (wp && !wp.children.length) showFatalError(m);
+  });
+
+  function hasMedia(mKey) {
+    return Boolean(mKey && Object.prototype.hasOwnProperty.call(MEDIA_META, mKey));
+  }
+
+  function getAnimUrl(mKey) {
+    return hasMedia(mKey) ? ('./media/a/' + mKey + '.webp') : '';
+  }
+
+  function getStaticFrames(mKey) {
+    if (!hasMedia(mKey)) return [];
+    return MEDIA_META[mKey].map(function(lbl, idx) {
+      return { u: './media/s/' + mKey + '_' + idx + '.jpg', l: lbl };
+    });
+  }
+
+  function getPosterUrl(mKey) {
+    return hasMedia(mKey) ? ('./media/s/' + mKey + '_0.jpg') : '';
+  }
+
+  function getAllMediaUrls() {
+    const list = [];
+    Object.keys(MEDIA_META).forEach(function(k) {
+      list.push('./media/a/' + k + '.webp');
+      for (let i = 0; i < MEDIA_META[k].length; i++) {
+        list.push('./media/s/' + k + '_' + i + '.jpg');
+      }
+    });
+    return list;
+  }
+
+  function disconnectAnimObserver() {
+    if (animObserver) {
+      try { animObserver.disconnect(); } catch (e) {}
+      animObserver = null;
+    }
+  }
+
+  function playBoxAnim(box) {
+    if (!box) return;
+    const mKey = box.getAttribute('data-mkey');
+    const img = box.querySelector('img');
+    const animUrl = getAnimUrl(mKey);
+    if (!img || !animUrl) return;
+    if (img.getAttribute('data-state') !== 'anim') {
+      img.src = animUrl;
+      img.setAttribute('data-state', 'anim');
+    }
+  }
+
+  function pauseBoxAnim(box) {
+    if (!box) return;
+    const mKey = box.getAttribute('data-mkey');
+    const img = box.querySelector('img');
+    const posterUrl = getPosterUrl(mKey);
+    if (!img || !posterUrl) return;
+    if (img.getAttribute('data-state') !== 'poster') {
+      img.src = posterUrl;
+      img.setAttribute('data-state', 'poster');
+    }
+  }
+
+  function observeAnimBoxes(root) {
+    disconnectAnimObserver();
+    if (!root) return;
+    const boxes = root.querySelectorAll('.ex-img-box[data-mkey]');
+    if (!boxes.length) return;
+    if (typeof window.IntersectionObserver !== 'function') {
+      for (let i = 0; i < boxes.length; i++) playBoxAnim(boxes[i]);
+      return;
+    }
+    animObserver = new IntersectionObserver(function(entries) {
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        if (entry.isIntersecting) playBoxAnim(entry.target);
+        else pauseBoxAnim(entry.target);
+      }
+    }, { rootMargin: '200px 0px' });
+    for (let i = 0; i < boxes.length; i++) animObserver.observe(boxes[i]);
+  }
+
+  // 注册 Service Worker 并在后台分批离线缓存全部 150 个动作媒体文件
+  function setOfflineText(txt) {
+    const el = document.getElementById('offline-status');
+    if (el) el.textContent = txt;
+  }
+
+  function setupOfflineCache() {
+    const proto = window.location.protocol;
+    const isSecure = proto === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isSecure || !('serviceWorker' in navigator)) {
+      setOfflineText('📶 当前打开方式不支持离线缓存，请通过 HTTPS 网址打开以开启离线使用。');
+      return;
+    }
+    navigator.serviceWorker.addEventListener('message', function(ev) {
+      const data = ev && ev.data ? ev.data : null;
+      if (!data) return;
+      if (data.type === 'PRECACHE_PROGRESS') {
+        setOfflineText('⏬ 正在离线缓存动作动图：' + data.done + ' / ' + data.total + '（完成后无网可用）');
+      } else if (data.type === 'PRECACHE_DONE') {
+        setOfflineText('✅ 离线缓存已就绪（共 ' + data.total + ' 项动图与静图，无网也可直接打开）');
+      }
+    });
+
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function(reg) {
+      const sendPrecache = function(sw) {
+        if (!sw) return;
+        sw.postMessage({ type: 'PRECACHE_MEDIA', urls: getAllMediaUrls() });
+      };
+      if (reg.active) {
+        sendPrecache(reg.active);
+      } else {
+        const pending = reg.installing || reg.waiting;
+        if (pending) {
+          pending.addEventListener('statechange', function() {
+            if (pending.state === 'activated') sendPrecache(pending);
+          });
+        }
+      }
+      navigator.serviceWorker.ready.then(function(readyReg) {
+        if (readyReg.active) sendPrecache(readyReg.active);
+      }).catch(function() {});
+    }).catch(function() {
+      setOfflineText('📶 离线缓存注册未完成，联网状态下可正常使用。');
+    });
+  }
+  const HOME_EXERCISES = ['俯卧撑', '引体向上', '双杠臂屈伸', '靠墙倒立', '健腹轮'];
+  const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  // 默认每周 7 天排期编码与元数据（支持每周自由拖拽互换）
+  const DEFAULT_PLAN_ORDER = ['D1', 'D2', 'R1', 'D3', 'D4', 'R2', 'R3'];
+  const PLAN_META = {
+    D1: { code: 'D1', tag: '胸肩', title: 'D1 胸+肩+三头', isTrain: true, trainKey: 'D1' },
+    D2: { code: 'D2', tag: '背二', title: 'D2 背+二头', isTrain: true, trainKey: 'D2' },
+    R1: { code: 'R1', tag: '休', title: '休息日（主动恢复）', isTrain: false, trainKey: null },
+    D3: { code: 'D3', tag: '臀腿', title: 'D3 臀+腿', isTrain: true, trainKey: 'D3' },
+    D4: { code: 'D4', tag: '肩臂', title: 'D4 肩+手臂', isTrain: true, trainKey: 'D4' },
+    R2: { code: 'R2', tag: '休', title: '休息日（腹肌/有氧）', isTrain: false, trainKey: null },
+    R3: { code: 'R3', tag: '休', title: '休息日（恢复/远固定）', isTrain: false, trainKey: null }
+  };
+
+  function isValidPlanOrder(arr) {
+    if (!Array.isArray(arr) || arr.length !== 7) return false;
+    const seen = new Set();
+    for (let i = 0; i < 7; i++) {
+      const code = arr[i];
+      if (!Object.prototype.hasOwnProperty.call(PLAN_META, code) || seen.has(code)) return false;
+      seen.add(code);
+    }
+    return true;
+  }
+
+  function getWeekPlanOrder(wIdx) {
+    const w = state && state.weeks && state.weeks[wIdx];
+    if (w && isValidPlanOrder(w.planOrder)) return w.planOrder;
+    return DEFAULT_PLAN_ORDER.slice();
+  }
+
+  function getDayMeta(wIdx, dayIdx) {
+    const order = getWeekPlanOrder(wIdx);
+    const code = order[dayIdx] || DEFAULT_PLAN_ORDER[dayIdx];
+    return PLAN_META[code];
+  }
+
+  function sameOrder(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  const TRAIN_META = {
+    D1: {
+      short: 'D1 胸+肩+三头', pillSub: '胸+肩+三头', dayIdx: 0, desc: '5个正式动作（另有2项热身参考，不计打卡）',
+      videoUrl: 'https://www.bilibili.com/video/BV1S8ArzREru/', videoDuration: '19:15',
+      videoTitle: '新手爱好者可以长期使用的一套训练计划'
+    },
+    D2: {
+      short: 'D2 背+二头', pillSub: '背+二头', dayIdx: 1, desc: '6个正式动作（另有2项热身参考，不计打卡）',
+      videoUrl: 'https://www.bilibili.com/video/BV1mwPMzZEg8/', videoDuration: '30:23',
+      videoTitle: '干货比较多，讲的比较细'
+    },
+    D3: {
+      short: 'D3 臀+腿', pillSub: '臀+腿', dayIdx: 3, desc: '5个正式动作（另有2项热身参考，不计打卡）',
+      videoUrl: 'https://www.bilibili.com/video/BV13nPFzCENK/', videoDuration: '15:37',
+      videoTitle: '下肢整体性和跟练计划'
+    },
+    D4: {
+      short: 'D4 肩+手臂', pillSub: '肩+手臂', dayIdx: 4, desc: '6个正式动作（另有3项热身参考，不计打卡）',
+      videoUrl: 'https://www.bilibili.com/video/BV192Nwz4E9n/', videoDuration: '25:53',
+      videoTitle: '四分化最后一期，肩和手臂的跟练计划'
+    }
+  };
+
+  const EXERCISES = {
+    D1: [
+      {
+        id: 'd1_w1', mediaKey: 'd1_w1', altMediaKey: 'd1_w1_ring',
+        primaryLabel: '动作 1：弹力带拉背', altLabel: '动作 2：弹力带环绕',
+        primaryShort: '弹力带拉背', altShort: '弹力带环绕',
+        name: '热身 1：弹力带拉背与环绕',
+        muscle: '肩袖肌群 · 三角肌后束 · 上背',
+        type: '热身', optional: false, isWarm: true, sets: '各 2×约20次', rest: 30,
+        protect: '向远端拉、不向后缩，只做一小节全程保持张力；环绕小幅不放到底、不顶腰。'
+      },
+      {
+        id: 'd1_w2', mediaKey: 'd1_w2', name: '热身 2：折刀俯卧撑（进阶面墙倒立）',
+        muscle: '三角肌 · 前锯肌 · 肩胛稳定',
+        type: '热身', optional: false, isWarm: true, sets: '2~3×6~10次', rest: 45,
+        protect: '臀部撅高呈倒V，前后斜向推激活肩胛；脚往前迈增难度，只做激活别力竭。'
+      },
+      {
+        id: 'd1_1', mediaKey: 'd1_1', name: '动作 1：高位绳索夹胸（可蝴蝶机平替）',
+        muscle: '胸大肌中下部及外沿',
+        type: '预疲劳', optional: false, isWarm: false, sets: '1适应+3正式×12次', rest: 75,
+        protect: '站绳索垂直位略偏里（别往前站太多）；全程挺胸夹向大腿根，可用蝴蝶机正坐平替。'
+      },
+      {
+        id: 'd1_2', mediaKey: 'd1_2', name: '动作 2：平板杠铃卧推（主项）',
+        muscle: '胸大肌整体（辅：前束 · 三头）',
+        type: '主项', optional: false, isWarm: false, sets: '1热身+5正式×约10次', rest: 150,
+        protect: '小臂垂直地面定握距；拇指全握、下放虎口发力（别压掌根）；下放肘微内收、屁股贴稳凳面；新手可先 3~4 正式组，慢放快推。'
+      },
+      {
+        id: 'd1_3', mediaKey: 'd1_3', name: '动作 3：上斜器械卧推',
+        muscle: '胸大肌上部（锁骨端）与中部',
+        type: '复合', optional: false, isWarm: false, sets: '1适应+3正式×10~12次', rest: 120,
+        protect: '对应靠窗带头枕 FORWARD 上斜机；下背主动顶紧靠垫防翻肋、不耸肩，肩紧可换下方斜握。'
+      },
+      {
+        id: 'd1_4', mediaKey: 'd1_4', name: '动作 4：坐姿器械推肩（固定器械替换）',
+        muscle: '三角肌前中束 · 肱三头肌',
+        type: '固定替换', optional: false, isWarm: false, sets: '1适应+3正式×10~12次', rest: 120,
+        protect: '对应靠柱无头枕 FORWARD 挂片推肩机；座椅调至起始把位在下巴~耳垂间；下背贴垫不滑屁股借胸推，顶端微屈不耸肩。'
+      },
+      {
+        id: 'd1_5', mediaKey: 'd1_5', name: '动作 5：颈后绳索臂屈伸',
+        muscle: '肱三头肌长头',
+        type: '收尾', optional: false, isWarm: false, sets: '3正式×10~12次', rest: 75,
+        protect: '滑轮调最低、背对器械；大臂内收贴头并抬高固定不前晃，无三头绳可换小直杆反手。'
+      }
+    ],
+    D2: [
+      {
+        id: 'd2_w1', mediaKey: 'd2_w1', name: '热身 1：跪姿肘屈伸',
+        muscle: '前锯肌 · 胸廓扩张 · 肩胛上回旋',
+        type: '热身', optional: false, isWarm: true, sets: '2×8~10次/静态', rest: 45,
+        protect: '双肘与肩同宽、前臂呈直线；先撑起肩胛再向后推，深吸气找前锯肌紧绷，稳不住可静态保持。'
+      },
+      {
+        id: 'd2_w2', mediaKey: 'd2_w2', name: '热身 2：靠墙抗阻背阔/大圆肌拉伸',
+        muscle: '大圆肌 · 背阔肌外沿 · 前锯肌',
+        type: '热身', optional: false, isWarm: true, sets: '每侧 2×20~30s', rest: 30,
+        protect: '肘抵墙、向同侧旋转躯干；肘主动推墙做肩胛前引，吸气对抗、呼气不松张力。'
+      },
+      {
+        id: 'd2_1', mediaKey: 'd2_1', name: '动作 1：绳索直臂下压',
+        muscle: '背阔肌整体与外沿',
+        type: '激活主练', optional: false, isWarm: false, sets: '4×12~15次', rest: 75,
+        protect: '手腕微扣、肘略抬高，全程保持肩胛前引不后缩夹背；下压至 2/3 行程即止，压到底会松力。'
+      },
+      {
+        id: 'd2_2', mediaKey: 'd2_2', name: '动作 2：上斜凳单手坐姿划船',
+        muscle: '背阔肌（反手偏下 / 正手偏完整）',
+        type: '单侧复合', optional: false, isWarm: false, sets: '4×每侧12次', rest: 90,
+        protect: '支撑侧手肘全程抵凳向后对抗不松散；躯干保持中立位斜向下拉，避免过度侧屈旋转。'
+      },
+      {
+        id: 'd2_3', mediaKey: 'd2_3', name: '动作 3：引体向上（新手用跪姿辅助）',
+        muscle: '背阔肌宽度 · 大圆肌 · 上回旋',
+        type: '主项', optional: false, isWarm: false, sets: '4×10~12次', rest: 120,
+        protect: '靠虎口（桡侧）发力打开肩胛上回旋；下放到底别松垮掉肩防肩峰痛；进阶后双脚置于身前。'
+      },
+      {
+        id: 'd2_4', mediaKey: 'd2_4', name: '动作 4：窄握坐姿绳索划船',
+        muscle: '背阔肌下沿 · 中背部 · 后链稳定',
+        type: '复合', optional: false, isWarm: false, sets: '4×12~15次', rest: 120,
+        protect: '腿尽量伸直（膝微松）稳骨盆；微前倾不后仰、不刻意夹背、头不前探；以肩伸向肚脐方向拉。'
+      },
+      {
+        id: 'd2_5', mediaKey: 'd2_5', name: '动作 5：45°斜对握高位下拉',
+        muscle: '背阔肌外沿 · 大圆肌外沿',
+        type: '复合', optional: false, isWarm: false, sets: '4×10~12次', rest: 120,
+        protect: '选约 45° 把手，保持躯干中立（别后仰变划船）；吸满气垂直向下收紧，回放坐实不耸肩。'
+      },
+      {
+        id: 'd2_6', mediaKey: 'd2_6', name: '动作 6：窄握杠铃 / 曲杆弯举',
+        muscle: '肱二头肌整体维度',
+        type: '收尾', optional: false, isWarm: false, sets: '3~4×10~12次', rest: 75,
+        protect: '大臂保持在身体略偏前位置（下放别后甩），手腕微勾不塌腕，充分收紧二头不晃腰。'
+      }
+    ],
+    D3: [
+      {
+        id: 'd3_w1', mediaKey: 'd3_w1', name: '热身 1：伟大伸展 + 后侧/内收拉伸',
+        muscle: '胸椎旋转 · 髋屈肌 · 腘绳肌 · 内收肌',
+        type: '热身', optional: false, isWarm: true, sets: '每侧 5~10转+各20s', rest: 30,
+        protect: '后腿伸直、吸气上旋盯指尖；随后双手撑地后推拉前腿后侧与内收肌，不做弹震。'
+      },
+      {
+        id: 'd3_w2', mediaKey: 'd3_w2', name: '防腰酸激活：单腿屈髋划船 + 提膝推',
+        muscle: '腘绳肌离心 · 臀中肌 · 单腿稳定',
+        type: '可选激活', optional: true, isWarm: true, sets: '每侧 2~3×各10次', rest: 60,
+        protect: '单腿硬拉易腰酸必做！一手扶架稳住，屈髋静态位提片划船 10 次 + 提膝推举 10 次。'
+      },
+      {
+        id: 'd3_1', mediaKey: 'd3_1', name: '动作 1：仰卧位髋内收（无器械换哥本哈根）',
+        muscle: '大腿内收肌 · 骨盆稳定',
+        type: '功能主练', optional: false, isWarm: false, sets: '4×15~20次', rest: 75,
+        protect: '离心打开时下腰紧贴靠垫严禁反弓翘腰；无器械改做小腿搭平凳的哥本哈根侧桥（身体成直线）。'
+      },
+      {
+        id: 'd3_2', mediaKey: 'd3_2', name: '动作 2：单腿哑铃硬拉',
+        muscle: '腘绳肌 · 臀肌 · 髋踝稳定',
+        type: '功能主练', optional: false, isWarm: false, sets: '3×每侧12次', rest: 90,
+        protect: '吸气屈髋下放、呼气还原；视线平视地面严禁抬头折颈；站不稳可单手持铃、另手扶架。'
+      },
+      {
+        id: 'd3_3', mediaKey: 'd3_3', name: '动作 3：哑铃后撤弓步蹲（后腿主导）',
+        muscle: '下肢本体感受 · 后链伸膝 · 臀腿',
+        type: '复合', optional: false, isWarm: false, sets: '3~4×每侧10~12次', rest: 90,
+        protect: '躯干保持直立向后撤步；起身时主动用后腿发力伸直膝盖带回正，补强薄弱后侧链。'
+      },
+      {
+        id: 'd3_4', mediaKey: 'd3_4', name: '动作 4：屈髋弓步转体爆发推',
+        muscle: '臀大肌 · 螺旋链爆发力 · 核心传导',
+        type: '功能爆发', optional: false, isWarm: false, sets: '3×每侧10~12次', rest: 90,
+        protect: '屈髋弓步抱/握杠铃片，向支撑腿内侧旋转，快速吐气斜上爆发回正；稳不住先做慢速版。'
+      },
+      {
+        id: 'd3_5', mediaKey: 'd3_5', name: '动作 5：站姿提踵（前脚掌踏高）',
+        muscle: '小腿三头肌 · 下肢循环',
+        type: '收尾', optional: false, isWarm: false, sets: '3~4×15~20次', rest: 60,
+        protect: '脚尖朝前不外八；下放时大脚趾球与五指踩死不翘脚掌；垂直起落重心不前冲，循序渐进。'
+      }
+    ],
+    D4: [
+      {
+        id: 'd4_w1', mediaKey: 'd1_w1', altMediaKey: 'd1_w1_ring',
+        primaryLabel: '动作 1：弹力带拉背', altLabel: '动作 2：弹力带环绕',
+        primaryShort: '弹力带拉背', altShort: '弹力带环绕',
+        name: '热身 1：弹力带拉背与小幅环绕',
+        muscle: '肩袖肌群 · 三角肌后束',
+        type: '热身', optional: false, isWarm: true, sets: '前后各 2×15~20次', rest: 30,
+        protect: '向两端拉不后缩；环绕小幅全程保持弹力带张力不松掉，避免硬掰磨肩。'
+      },
+      {
+        id: 'd4_w2', mediaKey: 'd4_w2', name: '热身 2：折刀式俯卧撑（斜向推）',
+        muscle: '三角肌深层 · 前锯肌 · 下斜方肌',
+        type: '热身', optional: false, isWarm: true, sets: '2×8~10次', rest: 45,
+        protect: '微屈膝更友好，阻力从前向后斜推，充分激活肩稳定肌群、减轻后续推举压力。'
+      },
+      {
+        id: 'd4_w3', mediaKey: 'd4_w3', name: '热身 3：俯卧平凳 Y 字抬臂 + 前后推',
+        muscle: '下斜方肌 · 肩胛稳定',
+        type: '热身', optional: false, isWarm: true, sets: 'Y字2组 + 前后推2组', rest: 45,
+        protect: '眼睛盯正下方、躯干纹丝不动不后仰；大拇指朝上做 Y 字，进阶在抬高位保持做前后推。'
+      },
+      {
+        id: 'd4_1', mediaKey: 'd4_1', name: '动作 1：坐姿反向飞鸟（蝴蝶机反坐）',
+        muscle: '三角肌后束（薄弱优先）',
+        type: '孤立主练', optional: false, isWarm: false, sets: '4×12~15次', rest: 75,
+        protect: '胸紧贴垫不后仰、手肘抬高不掉；向外延展发力、慢放快拉不放到顶松力；交替对握/反手。'
+      },
+      {
+        id: 'd4_2', mediaKey: 'd4_2', altMediaKey: 'd1_4',
+        primaryLabel: '原版：杠铃实力推(视频)', altLabel: '平替：坐姿器械推肩(动漫)',
+        altShort: '固定器械平替',
+        name: '动作 2：站姿杠铃实力推（主项｜可换推肩机）',
+        muscle: '三角肌前中束与整体 · 核心抗伸展',
+        type: '主项', optional: false, isWarm: false, sets: '5×8~10次', rest: 150,
+        protect: '手腕摆正不后折、核心绷紧严禁反弓塌腰（可戴腰带）；下放至口鼻高度快推；新手可点击下方切「坐姿器械推肩」平替。'
+      },
+      {
+        id: 'd4_3', mediaKey: 'd4_3', name: '动作 3：仰卧绳索面拉',
+        muscle: '三角肌前束与中束',
+        type: '主练', optional: false, isWarm: false, sets: '4×10~15次', rest: 75,
+        protect: '滑轮齐凳高，头下垫毛巾/砖低住下巴防颈椎抬头代偿；肘微上前走，只做中段行程保持张力。'
+      },
+      {
+        id: 'd4_4', mediaKey: 'd4_4', name: '动作 4：对握哑铃前平举',
+        muscle: '三角肌前束（护肩对握）',
+        type: '孤立', optional: false, isWarm: false, sets: '4×10~12次', rest: 75,
+        protect: '优先对握减少肩峰磨损；双脚踩稳、下放保持微挺胸不松肩，匀速流畅减少肌腱顿挫。'
+      },
+      {
+        id: 'd4_5a', mediaKey: 'd1_5', name: '动作 5A（超级组）：颈后绳索臂屈伸',
+        muscle: '肱三头肌长头（做完无缝接 5B）',
+        type: '超级组', optional: false, isWarm: false, sets: '4×10~12次', rest: 0,
+        protect: '低位滑轮，收紧腹肌不顶髋，大臂主动内收抬高固定，做完立刻转身接 5B。'
+      },
+      {
+        id: 'd4_5b', mediaKey: 'd4_5b', name: '动作 5B（超级组）：膝顶绳索二头弯举',
+        muscle: '肱二头肌峰度与内侧头',
+        type: '超级组', optional: false, isWarm: false, sets: '4×10~12次', rest: 90,
+        protect: '大臂中段抵膝、手腕勾起；下放至快伸直即止防肘窝肌腱受拉，弯举主动微外旋，整轮休 90s。'
+      }
+    ]
+  };
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function getSystemTheme() {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function makeEmptyState() {
+    return {
+      theme: getSystemTheme(),
+      mediaMode: 'anim', // 'anim' | 'static' | 'hide'
+      startMonday: '2026-12-28',
+      weeks: Array.from({ length: 4 }, () => ({
+        planOrder: DEFAULT_PLAN_ORDER.slice(),
+        days: DEFAULT_PLAN_ORDER.map(code => ({
+          train: PLAN_META[code].isTrain ? '' : '休',
+          status: '—',
+          kcal: '',
+          protein: '',
+          water: '',
+          sleep: '',
+          cardioMin: 0,
+          restAbsDone: false,
+          restAbsText: '',
+          restHomeList: [],
+          note: ''
+        }))
+      })),
+      logs: {}
+    };
+  }
+
+  function ensureLogs(st) {
+    if (!st.logs || typeof st.logs !== 'object') st.logs = {};
+    for (let w = 0; w < 4; w++) {
+      ['D1','D2','D3','D4'].forEach(dk => {
+        EXERCISES[dk].forEach(ex => {
+          if (ex.isWarm) return; // 热身动作不计入打卡与记录
+          const k = `${dk}_${ex.id}_w${w}`;
+          const cur = st.logs[k];
+          if (!cur || typeof cur !== 'object') {
+            st.logs[k] = { text: '', status: '', note: '', done: false };
+          } else {
+            st.logs[k] = {
+              text: typeof cur.text === 'string' ? cur.text : '',
+              status: typeof cur.status === 'string' ? cur.status : '',
+              note: typeof cur.note === 'string' ? cur.note : '',
+              done: Boolean(cur.done)
+            };
+          }
+        });
+      });
+    }
+    return st;
+  }
+
+  function safeMerge(parsed) {
+    const base = makeEmptyState();
+    if (!parsed || typeof parsed !== 'object') return ensureLogs(base);
+    if (parsed.theme === 'dark' || parsed.theme === 'light') base.theme = parsed.theme;
+    if (['anim','static','hide'].includes(parsed.mediaMode)) base.mediaMode = parsed.mediaMode;
+    if (parsed.startMonday) base.startMonday = parsed.startMonday;
+    else if (parsed.params && parsed.params.startMonday) base.startMonday = parsed.params.startMonday;
+    if (Array.isArray(parsed.weeks)) {
+      for (let w = 0; w < 4; w++) {
+        if (parsed.weeks[w] && isValidPlanOrder(parsed.weeks[w].planOrder)) {
+          base.weeks[w].planOrder = parsed.weeks[w].planOrder.slice();
+        }
+        if (parsed.weeks[w] && Array.isArray(parsed.weeks[w].days)) {
+          for (let d = 0; d < 7; d++) {
+            const src = parsed.weeks[w].days[d];
+            if (src && typeof src === 'object') {
+              const dst = base.weeks[w].days[d];
+              ['train','status','kcal','protein','water','sleep','cardioMin','restAbsDone','restAbsText','note'].forEach(f => {
+                if (src[f] !== undefined) dst[f] = src[f];
+              });
+              dst.restHomeList = Array.isArray(src.restHomeList) ? src.restHomeList.slice() : [];
+            }
+          }
+        }
+      }
+    }
+    if (parsed.logs && typeof parsed.logs === 'object') base.logs = parsed.logs;
+    return ensureLogs(base);
+  }
+
+  let storageAvailable = false;
+  let storageWarned = false;
+  function checkStorage() {
+    try {
+      const t = '__gym4split_test__';
+      window.localStorage.setItem(t, '1');
+      window.localStorage.removeItem(t);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  storageAvailable = checkStorage();
+
+  function loadState() {
+    if (!storageAvailable) return ensureLogs(makeEmptyState());
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) return safeMerge(JSON.parse(raw));
+      for (let i = 0; i < LEGACY_KEYS.length; i++) {
+        const old = window.localStorage.getItem(LEGACY_KEYS[i]);
+        if (old) return safeMerge(JSON.parse(old));
+      }
+    } catch (e) {}
+    return ensureLogs(makeEmptyState());
+  }
+
+  let state = loadState();
+  let activeTab = 'main';
+  let activeWeek = 0;
+  let activeDayIdx = 0;
+  let trainFilter = 'all';
+  let warmupOpen = true;
+  const cardMediaOverride = {}; // ex.id -> 'anim' | 'static'
+  const cardAltOverride = {};   // ex.id -> boolean
+
+  let lbEx = null, lbMode = 'anim', lbStepIdx = 0;
+
+  function saveState(msg) {
+    if (!storageAvailable) {
+      if (!storageWarned) {
+        storageWarned = true;
+        showToast('当前环境禁用本地存储，记录仅本次有效');
+      } else if (msg) {
+        showToast(msg);
+      }
+      return;
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (msg) showToast(msg);
+    } catch (e) {
+      storageAvailable = false;
+      if (!storageWarned) {
+        storageWarned = true;
+        showToast('存储不可用，记录仅本次有效');
+      }
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(txt) {
+    const el = document.getElementById('toast');
+    el.textContent = txt;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+  }
+
+  function parseDate(s) {
+    const p = (s || '2026-12-28').split('-').map(Number);
+    return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+  }
+  function fmtISO(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function addDaysObj(d, n) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  }
+  function addDays(s, n) { return addDaysObj(parseDate(s), n); }
+  function fmtMD(d) { return `${d.getMonth() + 1}/${d.getDate()}`; }
+  function getWeekdayLabel(d) { return WEEKDAYS[d.getDay()]; }
+  function getMondayOf(d) {
+    const day = d.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    return addDaysObj(d, diff);
+  }
+  function sameDay(a, b) {
+    return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+  }
+
+  function getWeekRangeLabel(wIdx) {
+    const s = addDays(state.startMonday, wIdx * 7);
+    const e = addDays(state.startMonday, wIdx * 7 + 6);
+    return `${fmtMD(s)}-${fmtMD(e)}`;
+  }
+
+  function detectDay(wIdx) {
+    const now = new Date();
+    for (let i = 0; i < 7; i++) {
+      if (sameDay(addDays(state.startMonday, wIdx * 7 + i), now)) return i;
+    }
+    const first = state.weeks[wIdx].days.findIndex((d, idx) => getDayMeta(wIdx, idx).isTrain && d.train !== '✓');
+    return first >= 0 ? first : 0;
+  }
+  activeDayIdx = detectDay(0);
+
+  function getFormalExercises(dk) {
+    return (EXERCISES[dk] || []).filter(ex => !ex.isWarm);
+  }
+  function getWarmupExercises(dk) {
+    return (EXERCISES[dk] || []).filter(ex => ex.isWarm);
+  }
+
+  function getLog(dk, exId, wIdx) {
+    const k = `${dk}_${exId}_w${wIdx}`;
+    if (!state.logs[k]) state.logs[k] = { text: '', status: '', note: '', done: false };
+    return state.logs[k];
+  }
+
+  // 严格只统计正式训练动作（热身不计入打卡）
+  function getDayProgress(dk, wIdx) {
+    const list = getFormalExercises(dk);
+    const coreTotal = list.length;
+    let coreDone = 0;
+    list.forEach(ex => { if (getLog(dk, ex.id, wIdx).done) coreDone++; });
+    return {
+      coreTotal,
+      coreDone,
+      total: coreTotal,
+      totalDone: coreDone,
+      todo: coreTotal - coreDone,
+      pct: coreTotal > 0 ? Math.round(coreDone / coreTotal * 100) : 0,
+      allCoreDone: coreTotal > 0 && coreDone === coreTotal
+    };
+  }
+
+  function getWeekStats(wIdx) {
+    const days = state.weeks[wIdx].days;
+    let trainDone = 0, proDone = 0, sleepDone = 0, cardioSum = 0;
+    days.forEach(d => {
+      if (d.train === '✓') trainDone++;
+      if (d.protein === '✓') proDone++;
+      if (d.sleep === '✓') sleepDone++;
+      cardioSum += Number(d.cardioMin) || 0;
+    });
+    let coreTotal = 0, coreDone = 0;
+    ['D1','D2','D3','D4'].forEach(dk => {
+      const p = getDayProgress(dk, wIdx);
+      coreTotal += p.coreTotal;
+      coreDone += p.coreDone;
+    });
+    const exPct = coreTotal > 0 ? Math.round(coreDone / coreTotal * 100) : 0;
+    return { trainDone, proDone, sleepDone, cardioSum, exPct, coreDone, coreTotal };
+  }
+
+  // 严格只统计正式动作的 ↑ 加重次数
+  function getTotalUpCount() {
+    let cnt = 0;
+    for (let w = 0; w < 4; w++) {
+      ['D1','D2','D3','D4'].forEach(dk => {
+        getFormalExercises(dk).forEach(ex => {
+          const lg = state.logs[`${dk}_${ex.id}_w${w}`];
+          if (lg && lg.status === '↑') cnt++;
+        });
+      });
+    }
+    return cnt;
+  }
+
+  function cycleOpt(cur, list) { return list[(list.indexOf(cur) + 1) % list.length]; }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const tb = document.getElementById('theme-btn');
+    if (tb) tb.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    const metaTheme = document.getElementById('theme-color-meta');
+    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#101A23' : '#1F3A4D');
+  }
+
+  function getMediaKey(ex) {
+    return (cardAltOverride[ex.id] && ex.altMediaKey) ? ex.altMediaKey : ex.mediaKey;
+  }
+
+  function fmtSec(sec) {
+    const n = Math.max(0, Number(sec) || 0);
+    if (n === 0) return '不休息';
+    const m = Math.floor(n / 60);
+    const s = n % 60;
+    if (m === 0) return `${s}秒`;
+    return s === 0 ? `${m}分钟` : `${m}分${s}秒`;
+  }
+
+  function findExList(ex) {
+    for (const dk of ['D1','D2','D3','D4']) {
+      const group = ex.isWarm ? getWarmupExercises(dk) : getFormalExercises(dk);
+      const idx = group.indexOf(ex);
+      if (idx >= 0) return { list: group, idx };
+    }
+    return { list: [ex], idx: 0 };
+  }
+
+  function getRestTip(ex, idx, list) {
+    const ctx = (Array.isArray(list) && typeof idx === 'number') ? { list, idx } : findExList(ex);
+    const isLast = ctx.idx === ctx.list.length - 1;
+    if (ex.isWarm) {
+      return `组间休 ${fmtSec(ex.rest)} · ${isLast ? '换正式训练前休 1~2分钟' : '换下项热身休 30~45秒'}`;
+    }
+    if (ex.rest === 0) {
+      return '无缝衔接 5B（不休息） · 5A+5B 做完一轮休 1分30秒';
+    }
+    const nextHint = isLast
+      ? '本日收尾动作，练完拉伸放松'
+      : (ex.rest >= 120 ? '换下个动作休 2~3分钟' : '换下个动作休 1.5~2分钟');
+    return `组间休 ${fmtSec(ex.rest)} · ${nextHint}`;
+  }
+
+  // ---------- 大图/动图灯箱（支持 4 张分解静图切换） ----------
+  function renderLightbox() {
+    if (!lbEx) return;
+    const useAlt = Boolean(cardAltOverride[lbEx.id] && lbEx.altMediaKey);
+    const mKey = getMediaKey(lbEx);
+    const frames = getStaticFrames(mKey);
+    if (lbStepIdx >= frames.length) lbStepIdx = 0;
+    if (lbStepIdx < 0) lbStepIdx = 0;
+
+    const lbSub = lbEx.altMediaKey ? (useAlt ? (lbEx.altShort || lbEx.altLabel || '') : (lbEx.primaryShort || '')) : '';
+    document.getElementById('lb-title').textContent = lbSub ? `${lbEx.name} · ${lbSub}` : lbEx.name;
+    document.getElementById('lb-tab-anim').classList.toggle('active', lbMode === 'anim');
+    document.getElementById('lb-tab-static').classList.toggle('active', lbMode === 'static');
+
+    const imgEl = document.getElementById('lb-img');
+    const stCtrl = document.getElementById('lb-static-controls');
+
+    if (lbMode === 'anim') {
+      imgEl.src = getAnimUrl(mKey) || '';
+      imgEl.style.background = '#101820';
+      stCtrl.style.display = 'none';
+    } else {
+      const cur = frames[lbStepIdx];
+      imgEl.src = cur ? cur.u : '';
+      imgEl.style.background = '#F4F6F8';
+      stCtrl.style.display = 'block';
+      document.getElementById('lb-step-label').textContent = cur ? `第 ${lbStepIdx + 1}/${frames.length} 步 · ${cur.l}` : '暂无静图';
+      const thumbsEl = document.getElementById('lb-thumbs');
+      thumbsEl.innerHTML = frames.map((fr, idx) => `
+        <button type="button" class="lb-thumb ${idx === lbStepIdx ? 'active' : ''}" data-lbidx="${idx}" aria-label="查看第${idx + 1}步">
+          <img src="${fr.u}" alt="${escHtml(fr.l)}">
+          <span class="lb-thumb-num">${idx + 1}</span>
+        </button>
+      `).join('');
+      thumbsEl.querySelectorAll('.lb-thumb').forEach(btn => {
+        btn.addEventListener('click', () => {
+          lbStepIdx = Number(btn.dataset.lbidx);
+          renderLightbox();
+        });
+      });
+    }
+
+    document.getElementById('lb-muscle').innerHTML = `<span>🎯</span><span>目标肌群：${escHtml(lbEx.muscle)}</span>`;
+    document.getElementById('lb-rest').innerHTML = `<span>⏱</span><span>间隔提示：${escHtml(getRestTip(lbEx))}</span>`;
+    document.getElementById('lb-protect').innerHTML = `<b>🛡 动作要点与保护：</b>${escHtml(lbEx.protect)}`;
+  }
+
+  function syncModalLock() {
+    const anyOpen = Boolean(document.querySelector('.lightbox-mask.show, .modal-mask.show'));
+    document.body.classList.toggle('modal-open', anyOpen);
+  }
+
+  function closeLightbox() {
+    const mask = document.getElementById('lightbox-modal');
+    if (mask) mask.classList.remove('show');
+    const imgEl = document.getElementById('lb-img');
+    if (imgEl) imgEl.removeAttribute('src');
+    lbEx = null;
+    syncModalLock();
+  }
+
+  function closeModalById(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('show');
+    syncModalLock();
+  }
+
+  function openLightbox(ex, mode, stepIdx) {
+    lbEx = ex;
+    lbMode = mode === 'static' ? 'static' : 'anim';
+    lbStepIdx = typeof stepIdx === 'number' ? stepIdx : 0;
+    renderLightbox();
+    document.getElementById('lightbox-modal').classList.add('show');
+    syncModalLock();
+  }
+
+  document.getElementById('lb-tab-anim').addEventListener('click', () => { lbMode = 'anim'; renderLightbox(); });
+  document.getElementById('lb-tab-static').addEventListener('click', () => { lbMode = 'static'; renderLightbox(); });
+  document.getElementById('lb-prev-btn').addEventListener('click', () => {
+    if (!lbEx) return;
+    const len = getStaticFrames(getMediaKey(lbEx)).length || 1;
+    lbStepIdx = (lbStepIdx - 1 + len) % len;
+    renderLightbox();
+  });
+  document.getElementById('lb-next-btn').addEventListener('click', () => {
+    if (!lbEx) return;
+    const len = getStaticFrames(getMediaKey(lbEx)).length || 1;
+    lbStepIdx = (lbStepIdx + 1) % len;
+    renderLightbox();
+  });
+  document.getElementById('lb-close').addEventListener('click', closeLightbox);
+  document.getElementById('lightbox-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'lightbox-modal') closeLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (document.getElementById('lightbox-modal').classList.contains('show')) closeLightbox();
+    else if (document.getElementById('date-modal').classList.contains('show')) closeModalById('date-modal');
+    else if (document.getElementById('reset-modal').classList.contains('show')) closeModalById('reset-modal');
+  });
+
+  // ---------- 自定义日期联动弹窗 ----------
+  function renderDatePreview(selStr) {
+    if (!selStr) return;
+    const w1 = addDaysObj(parseDate(selStr), -activeWeek * 7);
+    const grid = document.getElementById('date-preview-grid');
+    grid.innerHTML = [0, 1, 2, 3].map(w => {
+      const s = addDaysObj(w1, w * 7);
+      const e = addDaysObj(w1, w * 7 + 6);
+      return `<div class="dp-item ${w === activeWeek ? 'current' : ''}"><span>第 ${w + 1} 周</span><span>${fmtMD(s)} - ${fmtMD(e)}</span></div>`;
+    }).join('');
+  }
+
+  function openDateModal() {
+    const curStart = addDays(state.startMonday, activeWeek * 7);
+    const iso = fmtISO(curStart);
+    document.getElementById('date-modal-title').textContent = `自定义第 ${activeWeek + 1} 周起始日期`;
+    document.getElementById('custom-date-input').value = iso;
+    renderDatePreview(iso);
+    document.getElementById('date-modal').classList.add('show');
+    syncModalLock();
+  }
+
+  document.getElementById('wk-range-btn').addEventListener('click', openDateModal);
+  document.getElementById('custom-date-input').addEventListener('input', (e) => renderDatePreview(e.target.value));
+  document.getElementById('btn-date-this-mon').addEventListener('click', () => {
+    const iso = fmtISO(getMondayOf(new Date()));
+    document.getElementById('custom-date-input').value = iso;
+    renderDatePreview(iso);
+  });
+  document.getElementById('btn-date-next-mon').addEventListener('click', () => {
+    const iso = fmtISO(addDaysObj(getMondayOf(new Date()), 7));
+    document.getElementById('custom-date-input').value = iso;
+    renderDatePreview(iso);
+  });
+  document.getElementById('btn-date-today').addEventListener('click', () => {
+    const iso = fmtISO(new Date());
+    document.getElementById('custom-date-input').value = iso;
+    renderDatePreview(iso);
+  });
+  document.getElementById('date-cancel').addEventListener('click', () => closeModalById('date-modal'));
+  document.getElementById('date-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'date-modal') closeModalById('date-modal');
+  });
+  document.getElementById('date-save').addEventListener('click', () => {
+    const val = document.getElementById('custom-date-input').value;
+    if (!val) return;
+    const newStart = addDaysObj(parseDate(val), -activeWeek * 7);
+    state.startMonday = fmtISO(newStart);
+    saveState('日期已更新，4周已自动推进');
+    closeModalById('date-modal');
+    activeDayIdx = detectDay(activeWeek);
+    renderMain();
+    if (activeTab === 'stats') renderStats();
+  });
+
+  // 渲染通用媒体区（慢速动图视口按需播放，或 4张分解静图网格）
+  function buildMediaSectionHtml(ex, curMode) {
+    const mKey = getMediaKey(ex);
+    const frames = getStaticFrames(mKey);
+    const exists = hasMedia(mKey);
+    if (curMode === 'hide' || !exists) {
+      return `<button class="link-btn" style="padding:2px 0;" data-act="zoom">▶ 查看慢速动图 / 4张分解静图</button>`;
+    }
+    const toolbar = `
+      <div class="media-toolbar">
+        <div class="media-seg">
+          <button class="media-pill ${curMode === 'anim' ? 'active' : ''}" data-setm="anim" type="button">▶ 慢速动图</button>
+          <button class="media-pill ${curMode === 'static' ? 'active' : ''}" data-setm="static" type="button">🖼 静图(${frames.length}张)</button>
+        </div>
+        <span class="media-hint">${curMode === 'anim' ? '进入可视区自动播放 · 点图放大' : '点任意帧放大'}</span>
+      </div>
+    `;
+    if (curMode === 'anim') {
+      const posterSrc = getPosterUrl(mKey);
+      return `
+        ${toolbar}
+        <div class="ex-img-box" data-act="zoom" data-mkey="${escHtml(mKey)}">
+          <img src="${posterSrc}" data-state="poster" alt="${escHtml(ex.name)}" decoding="async">
+          <span class="ex-img-zoom-hint">🔍 放大</span>
+        </div>
+      `;
+    }
+    return `
+      ${toolbar}
+      <div class="static-grid-4">
+        ${frames.map((fr, idx) => `
+          <div class="static-cell" data-stzoom="${idx}">
+            <img src="${fr.u}" alt="${escHtml(fr.l)}" loading="lazy" decoding="async">
+            <span class="static-step-badge">${escHtml(fr.l)}</span>
+            <span class="static-zoom-dot">🔍</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // 生成双动作/平替切换栏（与主项平替一致的双按钮样式）
+  function buildSwapBarHtml(ex) {
+    if (!ex || !ex.altMediaKey) return '';
+    const useAlt = Boolean(cardAltOverride[ex.id]);
+    return `
+      <div class="swap-bar">
+        <button class="swap-pill ${!useAlt ? 'active' : ''}" data-alt="0" type="button">${escHtml(ex.primaryLabel || '动作 1')}</button>
+        <button class="swap-pill ${useAlt ? 'active' : ''}" data-alt="1" type="button">${escHtml(ex.altLabel || '动作 2')}</button>
+      </div>
+    `;
+  }
+
+  function bindCardMediaEvents(card, ex, curMode) {
+    card.querySelectorAll('[data-setm]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cardMediaOverride[ex.id] = b.dataset.setm;
+      renderMain();
+    }));
+    card.querySelectorAll('[data-alt]').forEach(b => b.addEventListener('click', () => {
+      cardAltOverride[ex.id] = b.dataset.alt === '1';
+      renderMain();
+    }));
+    const zEl = card.querySelector('[data-act="zoom"]');
+    if (zEl) zEl.addEventListener('click', () => openLightbox(ex, curMode === 'static' ? 'static' : 'anim', 0));
+    card.querySelectorAll('[data-stzoom]').forEach(el => el.addEventListener('click', () => {
+      openLightbox(ex, 'static', Number(el.dataset.stzoom));
+    }));
+  }
+
+  // ---------- 1. 统一训练打卡页（一页完成看图、勾选、记录、休息日与饮食恢复） ----------
+  function buildDailyRecordCard(meta, d) {
+    const clsOf = (v) => v === '✓' ? 'ok' : (v === '偏高' || v === '偏低' ? 'warn' : (v === '✗' ? 'bad' : ''));
+    const statusOpts = meta.isTrain ? ['✓', '✗', '调休'] : ['休', '调休'];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title" style="margin-bottom:6px;">
+        <span>🥗 今日饮食、有氧与恢复</span>
+        <span class="badge">选填</span>
+      </div>
+      <div class="diet-grid">
+        <button class="diet-card ${clsOf(d.kcal)}" data-cyc="kcal"><span>热量达标</span><span>${escHtml(d.kcal || '○')}</span></button>
+        <button class="diet-card ${clsOf(d.protein)}" data-cyc="protein"><span>蛋白达标</span><span>${escHtml(d.protein || '○')}</span></button>
+        <button class="diet-card ${clsOf(d.water)}" data-cyc="water"><span>饮水充足</span><span>${escHtml(d.water || '○')}</span></button>
+        <button class="diet-card ${clsOf(d.sleep)}" data-cyc="sleep"><span>睡足 7~8h</span><span>${escHtml(d.sleep || '○')}</span></button>
+      </div>
+
+      <div class="section-label"><span>轻中强度有氧 (min)</span></div>
+      <div class="cardio-row">
+        ${[0, 20, 30, 45].map(m => `<button class="cardio-chip ${Number(d.cardioMin) === m ? 'active' : ''}" data-cm="${m}">${m}</button>`).join('')}
+        <input type="number" min="0" step="5" value="${Number(d.cardioMin) || 0}" data-act="cm-in" aria-label="有氧分钟">
+      </div>
+
+      <div class="section-label"><span>${meta.isTrain ? '当日训练状态（全部正式动作勾完会自动标完成）' : '当日状态'}</span></div>
+      <div class="chip-group" data-g="train">
+        ${statusOpts.map(o => {
+          const lbl = o === '✓' ? '✓ 完成' : o === '✗' ? '✗ 未练' : o;
+          const c = o === '✗' ? 'bad' : o === '调休' ? 'warn' : '';
+          return `<button class="chip-btn ${c} ${d.train === o ? 'active' : ''}" data-v="${o}">${lbl}</button>`;
+        }).join('')}
+      </div>
+
+      <div class="section-label"><span>${meta.isTrain ? '今日训练备注' : '休息日填写与恢复备注'}</span></div>
+      <textarea placeholder="${meta.isTrain ? '记录体感 / 酸痛 / 睡眠情况...' : '填写休息日活动、腹肌拉伸、恢复与饮食情况...'}" data-act="note">${escHtml(d.note || '')}</textarea>
+    `;
+
+    const cycMap = { kcal: ['','✓','偏高','偏低','✗'], protein: ['','✓','偏低','✗'], water: ['','✓','✗'], sleep: ['','✓','✗'] };
+    card.querySelectorAll('[data-cyc]').forEach(b => b.addEventListener('click', () => {
+      d[b.dataset.cyc] = cycleOpt(d[b.dataset.cyc], cycMap[b.dataset.cyc]);
+      saveState();
+      renderMain();
+    }));
+    card.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => {
+      d.cardioMin = Number(b.dataset.cm);
+      saveState();
+      renderMain();
+    }));
+    card.querySelector('[data-act="cm-in"]').addEventListener('change', (e) => {
+      d.cardioMin = Math.max(0, Number(e.target.value) || 0);
+      saveState('有氧已保存');
+      renderMain();
+    });
+    card.querySelectorAll('[data-g="train"] .chip-btn').forEach(b => b.addEventListener('click', () => {
+      d.train = b.dataset.v;
+      saveState();
+      renderMain();
+    }));
+    card.querySelector('[data-act="note"]').addEventListener('change', (e) => {
+      d.note = e.target.value;
+      saveState('备注已保存');
+    });
+    return card;
+  }
+
+  // 将新排期应用到指定周：计划相关字段随编码迁移，饮食/睡眠/有氧/备注锚定原日历日期
+  function applyPlanOrderToWeek(wIdx, newOrder) {
+    if (!isValidPlanOrder(newOrder)) return;
+    const w = state.weeks[wIdx];
+    const oldOrder = getWeekPlanOrder(wIdx).slice();
+    const byCode = {};
+    for (let i = 0; i < 7; i++) {
+      const src = w.days[i];
+      byCode[oldOrder[i]] = {
+        train: src.train,
+        restAbsDone: Boolean(src.restAbsDone),
+        restAbsText: typeof src.restAbsText === 'string' ? src.restAbsText : '',
+        restHomeList: Array.isArray(src.restHomeList) ? src.restHomeList.slice() : []
+      };
+    }
+    w.planOrder = newOrder.slice();
+    for (let i = 0; i < 7; i++) {
+      const code = newOrder[i];
+      const meta = PLAN_META[code];
+      const carried = byCode[code];
+      const dst = w.days[i];
+      dst.train = carried.train;
+      dst.restAbsDone = carried.restAbsDone;
+      dst.restAbsText = carried.restAbsText;
+      dst.restHomeList = carried.restHomeList.slice();
+      if (meta.isTrain) {
+        if (getDayProgress(meta.trainKey, wIdx).allCoreDone) dst.train = '✓';
+        else if (dst.train === '休') dst.train = '';
+      } else if (dst.train === '') {
+        dst.train = '休';
+      }
+    }
+  }
+
+  function swapDays(wIdx, fromIdx, toIdx) {
+    if (fromIdx === toIdx || fromIdx < 0 || fromIdx > 6 || toIdx < 0 || toIdx > 6) return;
+    const newOrder = getWeekPlanOrder(wIdx).slice();
+    const tmp = newOrder[fromIdx];
+    newOrder[fromIdx] = newOrder[toIdx];
+    newOrder[toIdx] = tmp;
+    const dtA = addDays(state.startMonday, wIdx * 7 + fromIdx);
+    const dtB = addDays(state.startMonday, wIdx * 7 + toIdx);
+    const tagA = PLAN_META[newOrder[fromIdx]].tag;
+    const tagB = PLAN_META[newOrder[toIdx]].tag;
+    applyPlanOrderToWeek(wIdx, newOrder);
+    activeDayIdx = toIdx;
+    saveState(`已互换：${getWeekdayLabel(dtA)}(${tagA}) ⇄ ${getWeekdayLabel(dtB)}(${tagB})`);
+    renderMain();
+  }
+
+  // ---------- 拖拽互换交互（Pointer Events，兼容 iPhone Safari 触摸与桌面鼠标） ----------
+  let dayDrag = null;
+  let suppressDayClickUntil = 0;
+
+  function onActiveTouchMove(e) {
+    if (dayDrag && dayDrag.active) e.preventDefault();
+  }
+
+  function cleanupDayDrag() {
+    window.removeEventListener('touchmove', onActiveTouchMove);
+    if (!dayDrag) return;
+    clearTimeout(dayDrag.timer);
+    if (dayDrag.ghost && dayDrag.ghost.parentNode) dayDrag.ghost.parentNode.removeChild(dayDrag.ghost);
+    const strip = document.getElementById('day-strip');
+    if (strip) {
+      strip.querySelectorAll('.day-pill').forEach(p => {
+        p.classList.remove('dragging-src');
+        p.classList.remove('drag-over');
+      });
+    }
+    dayDrag = null;
+  }
+
+  function hitTestDayPill(clientX, clientY) {
+    const strip = document.getElementById('day-strip');
+    if (!strip) return -1;
+    const pills = strip.querySelectorAll('.day-pill[data-di]');
+    if (!pills.length) return -1;
+    const sr = strip.getBoundingClientRect();
+    if (clientY < sr.top - 52 || clientY > sr.bottom + 52) return -1;
+    let nearest = -1, minDist = Infinity;
+    for (let i = 0; i < pills.length; i++) {
+      const r = pills[i].getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right) return Number(pills[i].dataset.di);
+      const cx = (r.left + r.right) / 2;
+      const dist = Math.abs(clientX - cx);
+      if (dist < minDist) { minDist = dist; nearest = Number(pills[i].dataset.di); }
+    }
+    return nearest;
+  }
+
+  function updateDayDragHover(clientX, clientY) {
+    if (!dayDrag || !dayDrag.active) return;
+    if (dayDrag.ghost) {
+      dayDrag.ghost.style.left = `${clientX}px`;
+      dayDrag.ghost.style.top = `${clientY}px`;
+    }
+    const targetIdx = hitTestDayPill(clientX, clientY);
+    dayDrag.hoverIdx = targetIdx >= 0 ? targetIdx : dayDrag.fromIdx;
+    const strip = document.getElementById('day-strip');
+    if (strip) {
+      strip.querySelectorAll('.day-pill[data-di]').forEach(p => {
+        const di = Number(p.dataset.di);
+        p.classList.toggle('drag-over', di === dayDrag.hoverIdx && di !== dayDrag.fromIdx);
+      });
+    }
+  }
+
+  function activateDayDrag() {
+    if (!dayDrag || dayDrag.active) return;
+    const strip = document.getElementById('day-strip');
+    if (!strip) { cleanupDayDrag(); return; }
+    const srcPill = strip.querySelector(`.day-pill[data-di="${dayDrag.fromIdx}"]`);
+    if (!srcPill) { cleanupDayDrag(); return; }
+    dayDrag.active = true;
+    clearTimeout(dayDrag.timer);
+    window.addEventListener('touchmove', onActiveTouchMove, { passive: false });
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+    const rect = srcPill.getBoundingClientRect();
+    const ghost = document.createElement('div');
+    ghost.className = 'day-drag-ghost';
+    ghost.innerHTML = srcPill.innerHTML;
+    ghost.style.width = `${Math.max(40, Math.round(rect.width))}px`;
+    ghost.style.height = `${Math.max(56, Math.round(rect.height))}px`;
+    ghost.style.left = `${dayDrag.lastX}px`;
+    ghost.style.top = `${dayDrag.lastY}px`;
+    document.body.appendChild(ghost);
+    dayDrag.ghost = ghost;
+    srcPill.classList.add('dragging-src');
+    updateDayDragHover(dayDrag.lastX, dayDrag.lastY);
+  }
+
+  function bindDayStripDragOnce() {
+    const strip = document.getElementById('day-strip');
+    if (!strip || strip.dataset.dragBound) return;
+    strip.dataset.dragBound = '1';
+
+    strip.addEventListener('contextmenu', (e) => { e.preventDefault(); });
+
+    if (typeof window.PointerEvent !== 'function') {
+      strip.addEventListener('click', (e) => {
+        const pill = e.target.closest ? e.target.closest('.day-pill[data-di]') : null;
+        if (!pill) return;
+        activeDayIdx = Number(pill.dataset.di);
+        renderMain();
+      });
+      return;
+    }
+
+    strip.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      const pill = e.target.closest ? e.target.closest('.day-pill[data-di]') : null;
+      if (!pill) return;
+      cleanupDayDrag();
+      const fromIdx = Number(pill.dataset.di);
+      dayDrag = {
+        pointerId: e.pointerId,
+        fromIdx,
+        hoverIdx: fromIdx,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        active: false,
+        timer: setTimeout(() => activateDayDrag(), 180)
+      };
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dayDrag || e.pointerId !== dayDrag.pointerId) return;
+      dayDrag.lastX = e.clientX;
+      dayDrag.lastY = e.clientY;
+      const dx = e.clientX - dayDrag.startX;
+      const dy = e.clientY - dayDrag.startY;
+      if (!dayDrag.active) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          cleanupDayDrag();
+          return;
+        }
+        if (Math.abs(dx) > 8 && Math.abs(dx) >= Math.abs(dy)) {
+          activateDayDrag();
+        }
+        return;
+      }
+      updateDayDragHover(e.clientX, e.clientY);
+    });
+
+    const finishDrag = (e) => {
+      if (!dayDrag) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== dayDrag.pointerId) return;
+      const wasActive = dayDrag.active;
+      const fromIdx = dayDrag.fromIdx;
+      const hoverIdx = dayDrag.hoverIdx;
+      cleanupDayDrag();
+      suppressDayClickUntil = Date.now() + 350;
+      if (wasActive) {
+        if (hoverIdx >= 0 && hoverIdx !== fromIdx) swapDays(activeWeek, fromIdx, hoverIdx);
+      } else if (e && e.type === 'pointerup') {
+        activeDayIdx = fromIdx;
+        renderMain();
+      }
+    };
+
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', () => cleanupDayDrag());
+    window.addEventListener('blur', () => cleanupDayDrag());
+
+    // 保留键盘回车/空格及无指针环境的点击切换
+    strip.addEventListener('click', (e) => {
+      if (Date.now() < suppressDayClickUntil) return;
+      const pill = e.target.closest ? e.target.closest('.day-pill[data-di]') : null;
+      if (!pill) return;
+      activeDayIdx = Number(pill.dataset.di);
+      renderMain();
+    });
+  }
+
+  function renderMain() {
+    // 1. 周切换
+    const wkPills = document.getElementById('wk-pills');
+    wkPills.innerHTML = [0,1,2,3].map(w => {
+      const s = getWeekStats(w);
+      const dotCls = s.trainDone >= 4 ? 'done' : (s.trainDone > 0 || s.exPct > 0 ? 'part' : '');
+      return `<button class="pill-btn ${w === activeWeek ? 'active' : ''}" data-w="${w}"><span>第 ${w + 1} 周</span><span class="sub-pill">${escHtml(getWeekRangeLabel(w))}</span><span class="dot ${dotCls}"></span></button>`;
+    }).join('');
+    wkPills.querySelectorAll('.pill-btn').forEach(b => b.addEventListener('click', () => {
+      cleanupDayDrag();
+      activeWeek = Number(b.dataset.w);
+      activeDayIdx = detectDay(activeWeek);
+      renderMain();
+    }));
+
+    // 2. 本周进度摘要 + 自定义日期
+    const st = getWeekStats(activeWeek);
+    const sDate = addDays(state.startMonday, activeWeek * 7);
+    const eDate = addDays(state.startMonday, activeWeek * 7 + 6);
+    document.getElementById('wk-sum-title').textContent = `第 ${activeWeek + 1} 周进度`;
+    document.getElementById('wk-range-text').textContent = `${fmtMD(sDate)} - ${fmtMD(eDate)}`;
+    document.getElementById('wk-sum-strip').innerHTML = `
+      <div class="sum-item"><div class="sum-val">${st.trainDone}/4</div><div class="sum-lbl">训练完成</div></div>
+      <div class="sum-item"><div class="sum-val">${st.exPct}%</div><div class="sum-lbl">正式动作</div></div>
+      <div class="sum-item"><div class="sum-val">${st.cardioSum}m</div><div class="sum-lbl">轻有氧</div></div>
+      <div class="sum-item"><div class="sum-val">${st.sleepDone}/7</div><div class="sum-lbl">睡足7-8h</div></div>
+    `;
+
+    // 3. 一排 7 天日历条（按当前周排期顺序渲染，支持拖拽互换）
+    const today = new Date();
+    const curOrder = getWeekPlanOrder(activeWeek);
+    const strip = document.getElementById('day-strip');
+    strip.innerHTML = curOrder.map((code, i) => {
+      const m = PLAN_META[code];
+      const dt = addDays(state.startMonday, activeWeek * 7 + i);
+      const dd = state.weeks[activeWeek].days[i];
+      const isT = sameDay(dt, today);
+      let dotCls = '';
+      if (m.isTrain) {
+        const p = getDayProgress(m.trainKey, activeWeek);
+        dotCls = (p.allCoreDone || dd.train === '✓') ? 'done' : (p.coreDone > 0 ? 'part' : '');
+      } else {
+        const hasRest = dd.restAbsDone || (Array.isArray(dd.restHomeList) && dd.restHomeList.length > 0) || Number(dd.cardioMin) > 0;
+        dotCls = hasRest ? 'done' : '';
+      }
+      const wkShort = getWeekdayLabel(dt);
+      return `
+        <button type="button" class="day-pill ${i === activeDayIdx ? 'active' : ''} ${isT ? 'today-ring' : ''} ${m.isTrain ? '' : 'rest'}" data-di="${i}">
+          <span class="dp-wk">${escHtml(wkShort)}</span>
+          <span class="dp-tag">${escHtml(m.tag)}</span>
+          <span class="dp-md">${fmtMD(dt)}</span>
+          <span class="dp-dot ${dotCls}"></span>
+        </button>
+      `;
+    }).join('');
+    bindDayStripDragOnce();
+
+    // 3b. 轻量拖拽提示与按需快捷按钮
+    const hintRow = document.getElementById('strip-hint-row');
+    if (hintRow) {
+      const differsFromOther = [0, 1, 2, 3].some(w => w !== activeWeek && !sameOrder(curOrder, getWeekPlanOrder(w)));
+      const differsFromDefault = !sameOrder(curOrder, DEFAULT_PLAN_ORDER);
+      let actHtml = '';
+      if (differsFromOther) actHtml += '<button type="button" class="strip-hint-btn" id="btn-sync-plan">同步到4周</button>';
+      if (differsFromDefault) actHtml += '<button type="button" class="strip-hint-btn" id="btn-reset-plan">恢复默认</button>';
+      hintRow.innerHTML = `
+        <span class="strip-hint-text">⇄ 按住拖动日期可互换训练日/休息日</span>
+        <span class="strip-hint-actions">${actHtml}</span>
+      `;
+      const syncBtn = document.getElementById('btn-sync-plan');
+      if (syncBtn) syncBtn.addEventListener('click', () => {
+        const orderCopy = curOrder.slice();
+        for (let w = 0; w < 4; w++) applyPlanOrderToWeek(w, orderCopy);
+        saveState('已将本周排期同步到全部4周');
+        renderMain();
+      });
+      const resetPlanBtn = document.getElementById('btn-reset-plan');
+      if (resetPlanBtn) resetPlanBtn.addEventListener('click', () => {
+        applyPlanOrderToWeek(activeWeek, DEFAULT_PLAN_ORDER);
+        saveState('已恢复本周默认排期');
+        renderMain();
+      });
+    }
+
+    // 4. 当天详情内容区
+    const meta = getDayMeta(activeWeek, activeDayIdx);
+    const d = state.weeks[activeWeek].days[activeDayIdx];
+    const dateObj = addDays(state.startMonday, activeWeek * 7 + activeDayIdx);
+    const dayLabel = getWeekdayLabel(dateObj);
+    const isToday = sameDay(dateObj, today);
+    disconnectAnimObserver();
+    const content = document.getElementById('day-content');
+    content.innerHTML = '';
+
+    if (meta.isTrain) {
+      const dk = meta.trainKey;
+      const tMeta = TRAIN_META[dk];
+      const prog = getDayProgress(dk, activeWeek);
+      const tBadge = d.train === '✓' ? '<span class="badge ok">已练</span>'
+        : d.train === '✗' ? '<span class="badge bad">未练</span>'
+        : d.train === '调休' ? '<span class="badge warn">调休</span>' : '<span class="badge todo">未完成</span>';
+
+      // 当日标题与正式动作进度卡
+      const headCard = document.createElement('div');
+      headCard.className = 'card day-header-card';
+      headCard.innerHTML = `
+        <div class="day-header-top">
+          <div class="day-header-title">
+            <span>${escHtml(dayLabel)} · ${escHtml(meta.title)}</span>
+            <span class="badge">${fmtMD(dateObj)}</span>
+            ${isToday ? '<span class="badge ok">今天</span>' : ''}
+            ${tBadge}
+          </div>
+          <span class="badge ok">累计 ↑ ${getTotalUpCount()}</span>
+        </div>
+        <div class="day-meta-row">
+          <span>正式动作已完成 <b>${prog.coreDone}/${prog.coreTotal}</b> · ${prog.pct}%</span>
+          <span style="color:var(--warn-text);font-weight:700;white-space:nowrap;">热身不计打卡</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${prog.pct}%;"></div></div>
+        ${tMeta && tMeta.videoUrl ? `
+          <div class="day-video-row">
+            <span class="day-video-label">🎬 本日训练原视频（视频时长：${escHtml(tMeta.videoDuration)}）</span>
+            <a class="video-link-pill" href="${escHtml(tMeta.videoUrl)}" target="_blank" rel="noopener noreferrer">▶ 去 B 站看 ↗</a>
+          </div>
+        ` : ''}
+      `;
+      content.appendChild(headCard);
+
+      // 批量操作与全局视图切换（同时作用于热身与正式动作）
+      const modeLabels = { anim: '▶ 慢速动图', static: '🖼 4图分解', hide: '🙈 已藏图' };
+      const batchRow = document.createElement('div');
+      batchRow.className = 'batch-row';
+      batchRow.innerHTML = `
+        <button class="batch-btn ok" id="btn-mark-all">✓ 全标已练</button>
+        <button class="batch-btn" id="btn-clear-done">清空勾选</button>
+        <button class="batch-btn ${state.mediaMode !== 'hide' ? 'active-toggle' : ''}" id="btn-media-mode">${modeLabels[state.mediaMode] || '▶ 慢速动图'}</button>
+      `;
+      batchRow.querySelector('#btn-mark-all').addEventListener('click', () => {
+        getFormalExercises(dk).forEach(ex => { getLog(dk, ex.id, activeWeek).done = true; });
+        d.train = '✓';
+        saveState('正式动作已全标已练 ✓');
+        renderMain();
+      });
+      batchRow.querySelector('#btn-clear-done').addEventListener('click', () => {
+        getFormalExercises(dk).forEach(ex => { getLog(dk, ex.id, activeWeek).done = false; });
+        if (d.train === '✓') d.train = '';
+        saveState('已清空正式动作勾选（重量保留）');
+        renderMain();
+      });
+      batchRow.querySelector('#btn-media-mode').addEventListener('click', () => {
+        const order = ['anim', 'static', 'hide'];
+        state.mediaMode = order[(order.indexOf(state.mediaMode) + 1) % order.length];
+        Object.keys(cardMediaOverride).forEach(k => delete cardMediaOverride[k]);
+        saveState(state.mediaMode === 'anim' ? '已切全部慢速动图' : (state.mediaMode === 'static' ? '已切4张分解静图' : '已隐藏图片'));
+        renderMain();
+      });
+      content.appendChild(batchRow);
+
+      // 练前热身展示区（默认展开、切换动静图保持展开、无勾选无计数）
+      const warmups = getWarmupExercises(dk);
+      if (warmups.length > 0) {
+        const sec = document.createElement('section');
+        sec.className = `warmup-section ${warmupOpen ? 'open' : ''}`;
+        sec.innerHTML = `
+          <div class="warmup-sec-head">
+            <span>🔥 练前热身（${warmups.length} 项）</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <span class="badge warn">不计入打卡</span>
+              <button type="button" class="warmup-toggle-btn" id="btn-toggle-warmup">${warmupOpen ? '收起' : '展开'}</button>
+            </span>
+          </div>
+          ${warmupOpen ? `
+            <div class="warmup-acc-body">
+              <div class="warmup-note-tip">已完整截取慢速动图与 4 张分解静图供练前参考，不设勾选框，也不计入打卡与进度统计。</div>
+              <div id="warmup-cards-inner"></div>
+            </div>
+          ` : ''}
+        `;
+        const togBtn = sec.querySelector('#btn-toggle-warmup');
+        if (togBtn) togBtn.addEventListener('click', () => { warmupOpen = !warmupOpen; renderMain(); });
+        const inner = sec.querySelector('#warmup-cards-inner');
+        if (inner) {
+          warmups.forEach((ex, wIdx) => {
+            const curMode = cardMediaOverride[ex.id] || state.mediaMode;
+            const wCard = document.createElement('div');
+            wCard.className = 'ex-card is-warm';
+            wCard.innerHTML = `
+              <div class="ex-top">
+                <div class="ex-info">
+                  <div class="ex-title-row">
+                    <div class="ex-name">${escHtml(ex.name)}</div>
+                    <span class="badge warn">${ex.optional ? '可选参考' : '不计打卡'}</span>
+                  </div>
+                  <div class="ex-meta"><span><b>${escHtml(ex.sets)}</b></span></div>
+                </div>
+              </div>
+              ${buildMediaSectionHtml(ex, curMode)}
+              ${buildSwapBarHtml(ex)}
+              <div class="muscle-bar"><span>🎯</span><span>目标肌群：${escHtml(ex.muscle)}</span></div>
+              <div class="rest-tip-bar"><span>⏱</span><span>间隔提示：${escHtml(getRestTip(ex, wIdx, warmups))}</span></div>
+              <div class="protect-box"><b>🛡 要点与保护：</b>${escHtml(ex.protect)}</div>
+            `;
+            bindCardMediaEvents(wCard, ex, curMode);
+            inner.appendChild(wCard);
+          });
+        }
+        content.appendChild(sec);
+      }
+
+      // 正式训练动作区
+      const formalLbl = document.createElement('div');
+      formalLbl.className = 'formal-sec-label';
+      formalLbl.id = 'formal-sec-label';
+      formalLbl.textContent = `🏋️ 正式训练动作（计入打卡 · ${prog.coreDone}/${prog.coreTotal}）`;
+      content.appendChild(formalLbl);
+
+      const tfBar = document.createElement('div');
+      tfBar.className = 'filter-bar';
+      tfBar.id = 'train-filter-bar';
+      tfBar.innerHTML = `
+        <button class="filter-btn ${trainFilter === 'all' ? 'active' : ''}" data-tf="all">全部 (${prog.total})</button>
+        <button class="filter-btn ${trainFilter === 'todo' ? 'active' : ''}" data-tf="todo">未练 (${prog.todo})</button>
+        <button class="filter-btn ${trainFilter === 'done' ? 'active' : ''}" data-tf="done">已练 (${prog.totalDone})</button>
+      `;
+      tfBar.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => { trainFilter = b.dataset.tf; renderMain(); }));
+      content.appendChild(tfBar);
+
+      const list = getFormalExercises(dk);
+      const filtered = list.filter(ex => {
+        const done = Boolean(getLog(dk, ex.id, activeWeek).done);
+        return trainFilter === 'todo' ? !done : (trainFilter === 'done' ? done : true);
+      });
+
+      const exBox = document.createElement('div');
+      exBox.id = 'ex-container';
+      if (filtered.length === 0) {
+        exBox.innerHTML = `<div class="empty-state">${trainFilter === 'todo' ? '🎉 今日正式动作已全部练完！' : '暂无已练项目，点左侧勾选框打卡'}</div>`;
+      } else {
+        filtered.forEach(ex => {
+          const log = getLog(dk, ex.id, activeWeek);
+          const prev = activeWeek > 0 ? getLog(dk, ex.id, activeWeek - 1) : null;
+          const tCls = ex.type === '主项' ? 'main' : (ex.type === '超级组' ? 'warn' : '');
+          const curMode = cardMediaOverride[ex.id] || state.mediaMode;
+
+          const card = document.createElement('div');
+          card.className = `ex-card ${log.done ? 'is-done' : ''}`;
+          card.innerHTML = `
+            <div class="ex-top">
+              <button class="check-btn ${log.done ? 'checked' : ''}" data-act="toggle-done" aria-label="勾选">
+                <span class="check-box">✓</span>
+              </button>
+              <div class="ex-info">
+                <div class="ex-title-row">
+                  <div class="ex-name">${escHtml(ex.name)}</div>
+                  <span class="badge ${log.done ? 'ok' : 'todo'}">${log.done ? '已练' : '未练'}</span>
+                </div>
+                <div class="ex-meta">
+                  <span class="badge ${tCls}">${escHtml(ex.type)}</span>
+                  <span><b>${escHtml(ex.sets)}</b></span>
+                </div>
+              </div>
+            </div>
+
+            ${buildMediaSectionHtml(ex, curMode)}
+
+            ${buildSwapBarHtml(ex)}
+
+            <div class="muscle-bar"><span>🎯</span><span>目标肌群：${escHtml(ex.muscle)}</span></div>
+            <div class="rest-tip-bar"><span>⏱</span><span>间隔提示：${escHtml(getRestTip(ex, list.indexOf(ex), list))}</span></div>
+            <div class="protect-box"><b>🛡 要点与保护：</b>${escHtml(ex.protect)}</div>
+
+            <div class="ex-body">
+              ${activeWeek > 0 ? `
+                <div class="prev-row">
+                  <span>上周 W${activeWeek}：<b>${prev && prev.text ? escHtml(prev.text) : '未记录'}</b> ${prev && prev.status ? escHtml(prev.status) : ''}</span>
+                  ${prev && prev.text ? '<button class="copy-btn" data-act="copy">照搬</button>' : ''}
+                </div>
+              ` : ''}
+              <div class="ex-inputs">
+                <input type="text" placeholder="重量×次数，如 40×10/10/9" value="${escHtml(log.text)}" data-act="txt">
+                <div class="ex-status-row">
+                  <button class="st-mini up ${log.status === '↑' ? 'active' : ''}" data-st="↑">↑</button>
+                  <button class="st-mini eq ${log.status === '=' ? 'active' : ''}" data-st="=">=</button>
+                  <button class="st-mini dn ${log.status === '↓' ? 'active' : ''}" data-st="↓">↓</button>
+                </div>
+              </div>
+              <input type="text" placeholder="动作备注（座椅档位 / 握法 / 发力体感等）" value="${escHtml(log.note)}" data-act="note">
+            </div>
+          `;
+
+          card.querySelector('[data-act="toggle-done"]').addEventListener('click', () => {
+            log.done = !log.done;
+            const ap = getDayProgress(dk, activeWeek);
+            if (ap.allCoreDone) {
+              d.train = '✓';
+              saveState('正式动作已全完，当日已自动打卡 ✓');
+            } else {
+              if (!ap.allCoreDone && d.train === '✓') d.train = '';
+              saveState(log.done ? '已标已练 ✓' : '已改未练');
+            }
+            renderMain();
+          });
+
+          bindCardMediaEvents(card, ex, curMode);
+
+          const cBtn = card.querySelector('[data-act="copy"]');
+          if (cBtn) cBtn.addEventListener('click', () => { log.text = prev.text; saveState('已照搬上周重量'); renderMain(); });
+
+          card.querySelector('[data-act="txt"]').addEventListener('change', (e) => { log.text = e.target.value.trim(); saveState('已保存'); });
+          card.querySelector('[data-act="note"]').addEventListener('change', (e) => { log.note = e.target.value.trim(); saveState('备注已保存'); });
+          card.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => {
+            log.status = log.status === b.dataset.st ? '' : b.dataset.st;
+            saveState();
+            renderMain();
+          }));
+
+          exBox.appendChild(card);
+        });
+      }
+      content.appendChild(exBox);
+
+      // 训练日底部：顺手记录饮食、有氧与恢复
+      content.appendChild(buildDailyRecordCard(meta, d));
+    } else {
+      // 休息日：简洁展示主动恢复与饮食备注
+      const homeList = Array.isArray(d.restHomeList) ? d.restHomeList : [];
+      const restParts = [];
+      if (d.restAbsDone) restParts.push('腹肌✓');
+      if (homeList.length > 0) restParts.push(`远固定${homeList.length}/5`);
+      if (Number(d.cardioMin) > 0) restParts.push(`有氧${d.cardioMin}m`);
+
+      const headCard = document.createElement('div');
+      headCard.className = 'card day-header-card';
+      headCard.innerHTML = `
+        <div class="day-header-top" style="margin-bottom:0;">
+          <div class="day-header-title">
+            <span>${escHtml(dayLabel)} · ${escHtml(meta.title)}</span>
+            <span class="badge">${fmtMD(dateObj)}</span>
+            ${isToday ? '<span class="badge ok">今天</span>' : ''}
+          </div>
+          ${restParts.length ? `<span class="badge ok">${escHtml(restParts.join(' · '))}</span>` : '<span class="badge">休息恢复</span>'}
+        </div>
+      `;
+      content.appendChild(headCard);
+
+      const restPanel = document.createElement('div');
+      restPanel.className = 'rest-panel';
+      restPanel.innerHTML = `
+        <div class="rest-panel-title">
+          <span>🌿 休息日主动恢复</span>
+          <span class="badge">${homeList.length}/5 远固定</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+          <button class="check-btn ${d.restAbsDone ? 'checked' : ''}" data-act="rest-abs-chk" aria-label="腹肌完成">
+            <span class="check-box">✓</span>
+          </button>
+          <input type="text" placeholder="腹肌内容（如：卷腹3×15 / 悬垂举腿 / 健腹轮）" value="${escHtml(d.restAbsText || '')}" data-act="rest-abs-txt">
+        </div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--accent-text);">居家远固定 5 动作（点选完成）</div>
+        <div class="home-chips">
+          ${HOME_EXERCISES.map(hm => {
+            const on = homeList.includes(hm);
+            return `<button class="home-chip ${on ? 'active' : ''}" data-home="${escHtml(hm)}">${on ? '✓' : '+'} ${escHtml(hm)}</button>`;
+          }).join('')}
+        </div>
+      `;
+      restPanel.querySelector('[data-act="rest-abs-chk"]').addEventListener('click', () => {
+        d.restAbsDone = !d.restAbsDone;
+        saveState(d.restAbsDone ? '腹肌已打卡 ✓' : '已取消');
+        renderMain();
+      });
+      restPanel.querySelector('[data-act="rest-abs-txt"]').addEventListener('change', (e) => {
+        d.restAbsText = e.target.value.trim();
+        if (d.restAbsText && !d.restAbsDone) d.restAbsDone = true;
+        saveState('已保存');
+        renderMain();
+      });
+      restPanel.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => {
+        const nm = b.dataset.home;
+        if (!Array.isArray(d.restHomeList)) d.restHomeList = [];
+        const i = d.restHomeList.indexOf(nm);
+        if (i >= 0) d.restHomeList.splice(i, 1); else d.restHomeList.push(nm);
+        saveState('远固定已更新');
+        renderMain();
+      }));
+      content.appendChild(restPanel);
+
+      content.appendChild(buildDailyRecordCard(meta, d));
+    }
+    observeAnimBoxes(content);
+  }
+
+  // ---------- 3. 统计页（无体重/腰围，仅统计正式动作） ----------
+  function renderStats() {
+    const stats = [0,1,2,3].map(getWeekStats);
+    const totalTrain = stats.reduce((a, b) => a + b.trainDone, 0);
+    const totalCardio = stats.reduce((a, b) => a + b.cardioSum, 0);
+    const totalUp = getTotalUpCount();
+
+    let allCoreTotal = 0, allCoreDone = 0;
+    const perDayHtml = ['D1','D2','D3','D4'].map(dk => {
+      let cT = 0, cD = 0;
+      for (let w = 0; w < 4; w++) { const p = getDayProgress(dk, w); cT += p.coreTotal; cD += p.coreDone; }
+      allCoreTotal += cT; allCoreDone += cD;
+      const pct = cT > 0 ? Math.round(cD / cT * 100) : 0;
+      return `
+        <div class="comp-row">
+          <div class="comp-head">
+            <span>${escHtml(TRAIN_META[dk].short)}</span>
+            <span style="color:var(--muted);">已练 <b style="color:var(--ok-text);">${cD}</b> / 未练 ${cT - cD}（${pct}%）</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;"></div></div>
+        </div>
+      `;
+    }).join('');
+    const overallPct = allCoreTotal > 0 ? Math.round(allCoreDone / allCoreTotal * 100) : 0;
+
+    document.getElementById('kpi-grid').innerHTML = `
+      <div class="kpi-card"><div class="kpi-val">${totalTrain} / 16</div><div class="kpi-lbl">训练日打卡</div><div class="kpi-sub">${Math.round(totalTrain / 16 * 100)}% 完成</div></div>
+      <div class="kpi-card"><div class="kpi-val">${overallPct}%</div><div class="kpi-lbl">4周正式动作率</div><div class="kpi-sub">已练 ${allCoreDone} / ${allCoreTotal}（不含热身）</div></div>
+      <div class="kpi-card"><div class="kpi-val">${totalUp} 次</div><div class="kpi-lbl">动作 ↑ 加重</div><div class="kpi-sub">累计渐进超负荷</div></div>
+      <div class="kpi-card"><div class="kpi-val">${totalCardio} min</div><div class="kpi-lbl">轻有氧累计</div><div class="kpi-sub">周均 ${Math.round(totalCardio / 4)} 分钟</div></div>
+    `;
+
+    document.getElementById('ex-completion-card').innerHTML = `
+      <div class="card-title"><span>4周分项完成度（仅正式动作）</span><span class="badge ok">${overallPct}%</span></div>
+      ${perDayHtml}
+    `;
+
+    const bW = 320, bH = 160, bpL = 24, bpR = 10, bpT = 16, bpB = 32;
+    const gW = (bW - bpL - bpR) / 4;
+    const yB = (v) => bpT + (bH - bpT - bpB) - (v / 7) * (bH - bpT - bpB);
+    const cols = ['var(--primary)', 'var(--accent)', '#C48B3B'];
+    document.getElementById('bar-chart-wrap').innerHTML = `
+      <svg viewBox="0 0 ${bW} ${bH}" width="100%" height="auto" role="img" aria-label="每周打卡统计柱状图">
+        <line x1="${bpL}" y1="${bpT}" x2="${bpL}" y2="${bH - bpB}" stroke="var(--border)"/>
+        <line x1="${bpL}" y1="${bH - bpB}" x2="${bW - bpR}" y2="${bH - bpB}" stroke="var(--border)"/>
+        <text x="${bpL - 4}" y="${bpT + 4}" font-size="9" fill="var(--muted)" text-anchor="end">7</text>
+        <text x="${bpL - 4}" y="${yB(4) + 4}" font-size="9" fill="var(--muted)" text-anchor="end">4</text>
+        ${stats.map((s, wi) => {
+          const arr = [s.trainDone, s.proDone, s.sleepDone];
+          const gx = bpL + wi * gW + 14;
+          return arr.map((v, si) => {
+            const x = gx + si * 15, y = yB(v), h = (bH - bpB) - y;
+            return `<rect x="${x}" y="${y.toFixed(1)}" width="12" height="${Math.max(0, h).toFixed(1)}" rx="2" fill="${cols[si]}"/>
+              <text x="${x + 6}" y="${(y - 3).toFixed(1)}" font-size="8.5" fill="var(--muted)" text-anchor="middle">${v}</text>`;
+          }).join('') + `<text x="${bpL + wi * gW + gW / 2}" y="${bH - 16}" font-size="11" fill="var(--muted)" text-anchor="middle">W${wi + 1}</text>`;
+        }).join('')}
+        <g font-size="10" fill="var(--muted)">
+          <rect x="64" y="${bH - 9}" width="8" height="8" rx="2" fill="var(--primary)"/><text x="76" y="${bH - 1}">训练(天)</text>
+          <rect x="136" y="${bH - 9}" width="8" height="8" rx="2" fill="var(--accent)"/><text x="148" y="${bH - 1}">蛋白达标</text>
+          <rect x="208" y="${bH - 9}" width="8" height="8" rx="2" fill="#C48B3B"/><text x="220" y="${bH - 1}">睡足7-8h</text>
+        </g>
+      </svg>
+    `;
+
+    document.getElementById('p-start').value = state.startMonday;
+  }
+
+  // ---------- Tab / 主题 / 备份 ----------
+  function switchTab(tab) {
+    cleanupDayDrag();
+    activeTab = tab === 'stats' ? 'stats' : 'main';
+    document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+    document.getElementById(`page-${activeTab}`).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+    if (activeTab === 'main') renderMain();
+    if (activeTab === 'stats') {
+      disconnectAnimObserver();
+      renderStats();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.getElementById('theme-btn').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveState(state.theme === 'dark' ? '深色模式' : '浅色模式');
+  });
+
+  document.getElementById('p-start').addEventListener('change', (e) => {
+    state.startMonday = e.target.value || '2026-12-28';
+    activeDayIdx = detectDay(activeWeek);
+    saveState('起始日期已更新，4周已自动推进');
+    renderStats();
+    renderMain();
+  });
+
+  function dlFile(name, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 15000);
+  }
+
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    dlFile('4分化训练_精简动图版v2备份.json', JSON.stringify(state, null, 2), 'application/json');
+    showToast('已导出 JSON');
+  });
+  document.getElementById('btn-import-json').addEventListener('click', () => document.getElementById('file-import').click());
+  document.getElementById('file-import').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { state = safeMerge(JSON.parse(r.result)); saveState('备份已恢复'); applyTheme(); switchTab(activeTab); }
+      catch (err) { showToast('文件格式错误'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  });
+
+  document.getElementById('btn-export-csv').addEventListener('click', () => {
+    const header = ['周次','日期','星期','计划','训练','状态','热量','蛋白','饮水','睡眠','有氧(min)','休息日腹肌','居家远固定','备注'];
+    const rows = [header];
+    state.weeks.forEach((w, wi) => {
+      w.days.forEach((d, di) => {
+        const meta = getDayMeta(wi, di);
+        const dateObj = addDays(state.startMonday, wi * 7 + di);
+        const dt = fmtMD(dateObj);
+        const wkLbl = getWeekdayLabel(dateObj);
+        const st = meta.isTrain ? (d.train === '✓' ? '已练' : '未练') : '休息日';
+        const abs = d.restAbsDone ? ('✓ ' + (d.restAbsText || '')).trim() : (d.restAbsText || '');
+        const hm = Array.isArray(d.restHomeList) ? d.restHomeList.join('/') : '';
+        rows.push([`第${wi+1}周`, dt, wkLbl, meta.title, d.train||'', st, d.kcal||'', d.protein||'', d.water||'', d.sleep||'', d.cardioMin||0, abs.replace(/[\r\n,]/g,' '), hm, (d.note||'').replace(/[\r\n,]/g,' ')]);
+      });
+    });
+    dlFile('4分化训练_精简打卡表v2.csv', '\uFEFF' + rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8;');
+    showToast('已导出 CSV');
+  });
+
+  document.getElementById('btn-reset-all').addEventListener('click', () => {
+    document.getElementById('reset-modal').classList.add('show');
+    syncModalLock();
+  });
+  document.getElementById('reset-cancel').addEventListener('click', () => closeModalById('reset-modal'));
+  document.getElementById('reset-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'reset-modal') closeModalById('reset-modal');
+  });
+  document.getElementById('reset-confirm').addEventListener('click', () => {
+    state = ensureLogs(makeEmptyState());
+    saveState('已重置全部数据');
+    closeModalById('reset-modal');
+    applyTheme();
+    switchTab('main');
+  });
+
+  try {
+    applyTheme();
+    renderMain();
+    setupOfflineCache();
+  } catch (e) {
+    showFatalError(e && e.message ? e.message : String(e));
+  }
+})();
+</script>
+</body>
+</html>
