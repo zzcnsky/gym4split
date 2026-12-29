@@ -158,6 +158,20 @@
     color: var(--muted);
     line-height: 1.45;
   }
+  .offline-actions {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+  }
+  .offline-actions .btn {
+    width: 100%;
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .offline-actions .btn:disabled {
+    opacity: 0.65;
+    cursor: default;
+  }
   h1, h3 { text-wrap: balance; }
 
   /* 顶部导航 */
@@ -823,8 +837,8 @@
   [data-theme="dark"] .media-pill.active { color: #0E151B; }
   .media-hint { font-size: 10.5px; color: var(--muted); }
 
-  /* 慢速动图区（固定比例防抖动，视口按需切换动图） */
-  .ex-img-box {
+  /* 示范视频 / 动漫演示区（固定比例防抖动，滑入视口自动静音循环预览） */
+  .ex-img-box, .ex-video-box {
     border-radius: 11px;
     overflow: hidden;
     border: 1px solid var(--border);
@@ -832,19 +846,30 @@
     position: relative;
     cursor: pointer;
     width: 100%;
-    aspect-ratio: 240 / 270;
-    max-height: 270px;
+    height: 285px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .ex-img-box img {
+  .ex-img-box img, .ex-video-box video {
     width: 100%;
     height: 100%;
-    max-height: 270px;
     object-fit: contain;
     display: block;
     margin: 0 auto;
+    background: #101820;
+  }
+  .ex-video-badge {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    background: rgba(20, 32, 42, 0.72);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    pointer-events: none;
   }
   .ex-img-zoom-hint {
     position: absolute;
@@ -1142,15 +1167,51 @@
     cursor: pointer;
   }
   .lightbox-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
-  .lightbox-img {
+  .lightbox-img, .lightbox-video {
     width: 100%;
-    max-height: 50vh;
-    max-height: 50dvh;
+    max-height: 54vh;
+    max-height: 54dvh;
     object-fit: contain;
     border-radius: 11px;
     background: #101820;
     border: 1px solid var(--border);
     display: block;
+  }
+  .lb-video-controls {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .lb-rate-group {
+    display: flex;
+    gap: 5px;
+    flex: 1 1 auto;
+  }
+  .lb-rate-btn, .lb-mute-btn {
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lb-rate-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  [data-theme="dark"] .lb-rate-btn.active { color: #0E151B; }
+  .lb-mute-btn.need-unmute {
+    background: var(--warn-bg);
+    border-color: var(--warn-text);
+    color: var(--warn-text);
   }
   .lb-step-bar {
     display: flex;
@@ -1306,8 +1367,8 @@
   }
   @media (orientation: landscape) and (max-height: 500px) {
     .lightbox-mask { align-items: flex-start; overflow-y: auto; }
-    .lightbox-img { max-height: 56dvh; }
-    .ex-img-box { max-height: 240px; }
+    .lightbox-img, .lightbox-video { max-height: 56dvh; }
+    .ex-img-box, .ex-video-box { height: 240px; }
   }
 </style>
 </head>
@@ -1317,7 +1378,7 @@
   <header class="top-nav">
     <div class="top-title">
       <h1>4分化训练 · 动图打卡表</h1>
-      <div class="sub">4周循环 · 慢速全程动图 + 4图分解 · 热身不计打卡</div>
+      <div class="sub">4周循环 · 原声示范视频 + 4图分解 · 热身不计打卡</div>
     </div>
     <button class="icon-btn" id="theme-btn" aria-label="切换深浅模式">🌙</button>
   </header>
@@ -1399,6 +1460,9 @@
       </div>
       <input type="file" id="file-import" accept=".json,application/json,text/plain" style="display:none;">
       <div class="offline-status" id="offline-status">📶 离线缓存准备中...</div>
+      <div class="offline-actions">
+        <button type="button" class="btn" id="btn-cache-videos">离线缓存全部视频（约 47 MB）</button>
+      </div>
     </div>
   </main>
 
@@ -1417,10 +1481,19 @@
       <button class="lightbox-close" id="lb-close" aria-label="关闭">✕</button>
     </div>
     <div class="lightbox-tabs">
-      <button class="swap-pill active" id="lb-tab-anim">▶ 慢速动图</button>
+      <button class="swap-pill active" id="lb-tab-anim">▶ 示范视频</button>
       <button class="swap-pill" id="lb-tab-static">🖼 4张分解静图</button>
     </div>
-    <img class="lightbox-img" id="lb-img" src="" alt="动作示范">
+    <img class="lightbox-img" id="lb-img" alt="动作示范" style="display:none;">
+    <video class="lightbox-video" id="lb-video" controls playsinline webkit-playsinline preload="metadata" style="display:none;"></video>
+    <div class="lb-video-controls" id="lb-video-controls">
+      <div class="lb-rate-group">
+        <button type="button" class="lb-rate-btn" data-rate="0.5">0.5× 慢放</button>
+        <button type="button" class="lb-rate-btn" data-rate="0.75">0.75×</button>
+        <button type="button" class="lb-rate-btn active" data-rate="1">1× 原速</button>
+      </div>
+      <button type="button" class="lb-mute-btn" id="lb-mute-btn">🔊 声音已开</button>
+    </div>
     <div id="lb-static-controls" style="display:none;">
       <div class="lb-step-bar">
         <button type="button" class="lb-nav-btn" id="lb-prev-btn">‹ 上一步</button>
@@ -1516,7 +1589,12 @@
     "d4_w3": ["1.俯卧垂臂","2.拇指朝上Y","3.抬高屈肘","4.保持前推"]
   };
 
-  let animObserver = null;
+  // 仅坐姿器械推肩动漫平替 (d1_4) 保留循环动画，其余 29 项均为带原声 H.264 MP4 示范视频
+  const ANIME_ONLY_KEYS = { d1_4: true };
+  let videoObserver = null;
+  let lbPlaybackRate = 1;
+  let staticReady = false;
+  let videoCacheInfo = { cached: 0, total: 29, busy: false };
 
   function showFatalError(msg) {
     const el = document.getElementById('boot-error-banner');
@@ -1535,8 +1613,13 @@
     return Boolean(mKey && Object.prototype.hasOwnProperty.call(MEDIA_META, mKey));
   }
 
+  function isVideoKey(mKey) {
+    return hasMedia(mKey) && !ANIME_ONLY_KEYS[mKey];
+  }
+
   function getAnimUrl(mKey) {
-    return hasMedia(mKey) ? ('./media/a/' + mKey + '.webp') : '';
+    if (!hasMedia(mKey)) return '';
+    return isVideoKey(mKey) ? ('./media/v/' + mKey + '.mp4') : ('./media/a/' + mKey + '.webp');
   }
 
   function getStaticFrames(mKey) {
@@ -1550,10 +1633,10 @@
     return hasMedia(mKey) ? ('./media/s/' + mKey + '_0.jpg') : '';
   }
 
-  function getAllMediaUrls() {
+  function getStaticAndAnimeUrls() {
     const list = [];
     Object.keys(MEDIA_META).forEach(function(k) {
-      list.push('./media/a/' + k + '.webp');
+      if (ANIME_ONLY_KEYS[k]) list.push('./media/a/' + k + '.webp');
       for (let i = 0; i < MEDIA_META[k].length; i++) {
         list.push('./media/s/' + k + '_' + i + '.jpg');
       }
@@ -1561,101 +1644,184 @@
     return list;
   }
 
+  function getAllVideoUrls() {
+    const list = [];
+    Object.keys(MEDIA_META).forEach(function(k) {
+      if (isVideoKey(k)) list.push('./media/v/' + k + '.mp4');
+    });
+    return list;
+  }
+
+  function pauseAllCardVideos() {
+    const vids = document.querySelectorAll('.ex-video-box video');
+    for (let i = 0; i < vids.length; i++) {
+      try { vids[i].pause(); } catch (e) {}
+    }
+  }
+
   function disconnectAnimObserver() {
-    if (animObserver) {
-      try { animObserver.disconnect(); } catch (e) {}
-      animObserver = null;
+    pauseAllCardVideos();
+    if (videoObserver) {
+      try { videoObserver.disconnect(); } catch (e) {}
+      videoObserver = null;
     }
   }
 
-  function playBoxAnim(box) {
+  function playCardVideo(box) {
     if (!box) return;
-    const mKey = box.getAttribute('data-mkey');
-    const img = box.querySelector('img');
-    const animUrl = getAnimUrl(mKey);
-    if (!img || !animUrl) return;
-    if (img.getAttribute('data-state') !== 'anim') {
-      img.src = animUrl;
-      img.setAttribute('data-state', 'anim');
+    const vid = box.querySelector('video');
+    if (!vid) return;
+    const dataSrc = vid.getAttribute('data-src');
+    if (dataSrc && !vid.getAttribute('src')) {
+      vid.src = dataSrc;
     }
+    try {
+      const p = vid.play();
+      if (p && typeof p.catch === 'function') p.catch(function() {});
+    } catch (e) {}
   }
 
-  function pauseBoxAnim(box) {
+  function pauseCardVideo(box) {
     if (!box) return;
-    const mKey = box.getAttribute('data-mkey');
-    const img = box.querySelector('img');
-    const posterUrl = getPosterUrl(mKey);
-    if (!img || !posterUrl) return;
-    if (img.getAttribute('data-state') !== 'poster') {
-      img.src = posterUrl;
-      img.setAttribute('data-state', 'poster');
-    }
+    const vid = box.querySelector('video');
+    if (!vid) return;
+    try { vid.pause(); } catch (e) {}
   }
 
   function observeAnimBoxes(root) {
     disconnectAnimObserver();
     if (!root) return;
-    const boxes = root.querySelectorAll('.ex-img-box[data-mkey]');
+    const boxes = root.querySelectorAll('.ex-video-box[data-mkey]');
     if (!boxes.length) return;
     if (typeof window.IntersectionObserver !== 'function') {
-      for (let i = 0; i < boxes.length; i++) playBoxAnim(boxes[i]);
+      for (let i = 0; i < Math.min(2, boxes.length); i++) playCardVideo(boxes[i]);
       return;
     }
-    animObserver = new IntersectionObserver(function(entries) {
+    videoObserver = new IntersectionObserver(function(entries) {
       for (let i = 0; i < entries.length; i++) {
         const entry = entries[i];
-        if (entry.isIntersecting) playBoxAnim(entry.target);
-        else pauseBoxAnim(entry.target);
+        if (entry.isIntersecting) playCardVideo(entry.target);
+        else pauseCardVideo(entry.target);
       }
-    }, { rootMargin: '200px 0px' });
-    for (let i = 0; i < boxes.length; i++) animObserver.observe(boxes[i]);
+    }, { rootMargin: '150px 0px' });
+    for (let i = 0; i < boxes.length; i++) videoObserver.observe(boxes[i]);
   }
 
-  // 注册 Service Worker 并在后台分批离线缓存全部 150 个动作媒体文件
-  function setOfflineText(txt) {
+  // ---------- 离线缓存管理（核心壳+静图自动缓存，视频支持边看边存与按需全量缓存） ----------
+  function renderOfflineStatus(overrideMsg) {
     const el = document.getElementById('offline-status');
-    if (el) el.textContent = txt;
+    const btn = document.getElementById('btn-cache-videos');
+    if (el) {
+      if (overrideMsg) {
+        el.textContent = overrideMsg;
+      } else {
+        const base = staticReady ? '✅ 静图与界面已离线就绪' : '⏬ 正在后台缓存界面与静图...';
+        const vidPart = '视频已缓存 ' + videoCacheInfo.cached + '/' + videoCacheInfo.total;
+        el.textContent = base + ' · ' + vidPart + '（看过会自动缓存）';
+      }
+    }
+    if (btn) {
+      if (videoCacheInfo.busy) {
+        btn.disabled = true;
+        btn.textContent = '正在缓存视频 ' + videoCacheInfo.cached + '/' + videoCacheInfo.total + '...';
+      } else if (videoCacheInfo.cached >= videoCacheInfo.total && videoCacheInfo.total > 0) {
+        btn.disabled = true;
+        btn.textContent = '✅ 全部 ' + videoCacheInfo.total + ' 个视频已离线就绪';
+      } else {
+        btn.disabled = false;
+        btn.textContent = '离线缓存全部视频（约 47 MB，已存 ' + videoCacheInfo.cached + '/' + videoCacheInfo.total + '）';
+      }
+    }
+  }
+
+  function postToSw(msg) {
+    if (!('serviceWorker' in navigator)) return;
+    if (navigator.serviceWorker.controller) {
+      try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {}
+      return;
+    }
+    navigator.serviceWorker.ready.then(function(reg) {
+      if (reg && reg.active) reg.active.postMessage(msg);
+    }).catch(function() {});
+  }
+
+  function requestCacheSingleVideo(mKey) {
+    if (!isVideoKey(mKey)) return;
+    postToSw({ type: 'CACHE_SINGLE_VIDEO', url: './media/v/' + mKey + '.mp4' });
   }
 
   function setupOfflineCache() {
     const proto = window.location.protocol;
     const isSecure = proto === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const allVids = getAllVideoUrls();
+    videoCacheInfo.total = allVids.length;
     if (!isSecure || !('serviceWorker' in navigator)) {
-      setOfflineText('📶 当前打开方式不支持离线缓存，请通过 HTTPS 网址打开以开启离线使用。');
+      renderOfflineStatus('📶 当前打开方式不支持离线缓存，请通过 HTTPS 网址打开以开启离线使用。');
+      const btn = document.getElementById('btn-cache-videos');
+      if (btn) btn.style.display = 'none';
       return;
     }
     navigator.serviceWorker.addEventListener('message', function(ev) {
       const data = ev && ev.data ? ev.data : null;
       if (!data) return;
       if (data.type === 'PRECACHE_PROGRESS') {
-        setOfflineText('⏬ 正在离线缓存动作动图：' + data.done + ' / ' + data.total + '（完成后无网可用）');
+        renderOfflineStatus('⏬ 正在缓存静图：' + data.done + '/' + data.total + '（视频已存 ' + videoCacheInfo.cached + '/' + videoCacheInfo.total + '）');
       } else if (data.type === 'PRECACHE_DONE') {
-        setOfflineText('✅ 离线缓存已就绪（共 ' + data.total + ' 项动图与静图，无网也可直接打开）');
+        staticReady = true;
+        renderOfflineStatus();
+      } else if (data.type === 'VIDEO_CACHE_STATUS') {
+        videoCacheInfo.cached = Number(data.cached) || 0;
+        videoCacheInfo.total = Number(data.total) || allVids.length;
+        videoCacheInfo.busy = Boolean(data.busy);
+        renderOfflineStatus();
+      } else if (data.type === 'VIDEO_CACHE_PROGRESS') {
+        videoCacheInfo.cached = Number(data.cached) || 0;
+        videoCacheInfo.total = Number(data.total) || allVids.length;
+        videoCacheInfo.busy = true;
+        renderOfflineStatus('⏬ 正在离线缓存动作视频：' + videoCacheInfo.cached + '/' + videoCacheInfo.total + '（请勿关闭页面）');
+      } else if (data.type === 'VIDEO_CACHE_DONE') {
+        videoCacheInfo.cached = Number(data.cached) || 0;
+        videoCacheInfo.total = Number(data.total) || allVids.length;
+        videoCacheInfo.busy = false;
+        renderOfflineStatus();
+        showToast('离线视频缓存已完成');
       }
     });
 
     navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function(reg) {
-      const sendPrecache = function(sw) {
+      const onActive = function(sw) {
         if (!sw) return;
-        sw.postMessage({ type: 'PRECACHE_MEDIA', urls: getAllMediaUrls() });
+        sw.postMessage({ type: 'PRECACHE_MEDIA', urls: getStaticAndAnimeUrls() });
+        sw.postMessage({ type: 'QUERY_VIDEO_CACHE', urls: allVids });
       };
       if (reg.active) {
-        sendPrecache(reg.active);
+        onActive(reg.active);
       } else {
         const pending = reg.installing || reg.waiting;
         if (pending) {
           pending.addEventListener('statechange', function() {
-            if (pending.state === 'activated') sendPrecache(pending);
+            if (pending.state === 'activated') onActive(pending);
           });
         }
       }
       navigator.serviceWorker.ready.then(function(readyReg) {
-        if (readyReg.active) sendPrecache(readyReg.active);
+        if (readyReg.active) onActive(readyReg.active);
       }).catch(function() {});
     }).catch(function() {
-      setOfflineText('📶 离线缓存注册未完成，联网状态下可正常使用。');
+      renderOfflineStatus('📶 离线缓存注册未完成，联网状态下可正常播放视频。');
     });
   }
+
+  const cacheVidBtn = document.getElementById('btn-cache-videos');
+  if (cacheVidBtn) {
+    cacheVidBtn.addEventListener('click', function() {
+      if (videoCacheInfo.busy) return;
+      videoCacheInfo.busy = true;
+      renderOfflineStatus('⏬ 正在准备离线缓存全部视频...');
+      postToSw({ type: 'PRECACHE_VIDEOS', urls: getAllVideoUrls() });
+    });
+  }
+
   const HOME_EXERCISES = ['俯卧撑', '引体向上', '双杠臂屈伸', '靠墙倒立', '健腹轮'];
   const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
@@ -2233,51 +2399,124 @@
     return `组间休 ${fmtSec(ex.rest)} · ${nextHint}`;
   }
 
-  // ---------- 大图/动图灯箱（支持 4 张分解静图切换） ----------
-  function renderLightbox() {
+  // ---------- 大图/原声视频灯箱（支持 0.5× 慢放、开声讲解与 4 张分解静图切换） ----------
+  function syncRateButtons() {
+    document.querySelectorAll('.lb-rate-btn').forEach(function(b) {
+      b.classList.toggle('active', Number(b.dataset.rate) === lbPlaybackRate);
+    });
+  }
+
+  function syncMuteButton(needHint) {
+    const vidEl = document.getElementById('lb-video');
+    const btn = document.getElementById('lb-mute-btn');
+    if (!vidEl || !btn) return;
+    if (vidEl.muted || needHint) {
+      btn.textContent = '🔇 点击开声';
+      btn.classList.add('need-unmute');
+    } else {
+      btn.textContent = '🔊 声音已开';
+      btn.classList.remove('need-unmute');
+    }
+  }
+
+  function stopLightboxVideo() {
+    const vidEl = document.getElementById('lb-video');
+    if (!vidEl) return;
+    try { vidEl.pause(); } catch (e) {}
+    vidEl.removeAttribute('src');
+    vidEl.removeAttribute('poster');
+    try { vidEl.load(); } catch (e) {}
+  }
+
+  function renderLightbox(fromUserGesture) {
     if (!lbEx) return;
     const useAlt = Boolean(cardAltOverride[lbEx.id] && lbEx.altMediaKey);
     const mKey = getMediaKey(lbEx);
+    const isVid = isVideoKey(mKey);
     const frames = getStaticFrames(mKey);
     if (lbStepIdx >= frames.length) lbStepIdx = 0;
     if (lbStepIdx < 0) lbStepIdx = 0;
 
     const lbSub = lbEx.altMediaKey ? (useAlt ? (lbEx.altShort || lbEx.altLabel || '') : (lbEx.primaryShort || '')) : '';
-    document.getElementById('lb-title').textContent = lbSub ? `${lbEx.name} · ${lbSub}` : lbEx.name;
-    document.getElementById('lb-tab-anim').classList.toggle('active', lbMode === 'anim');
+    document.getElementById('lb-title').textContent = lbSub ? (lbEx.name + ' · ' + lbSub) : lbEx.name;
+    const tabAnim = document.getElementById('lb-tab-anim');
+    tabAnim.textContent = isVid ? '▶ 示范视频' : '▶ 动漫演示';
+    tabAnim.classList.toggle('active', lbMode === 'anim');
     document.getElementById('lb-tab-static').classList.toggle('active', lbMode === 'static');
 
     const imgEl = document.getElementById('lb-img');
+    const vidEl = document.getElementById('lb-video');
+    const vidCtrl = document.getElementById('lb-video-controls');
     const stCtrl = document.getElementById('lb-static-controls');
 
     if (lbMode === 'anim') {
-      imgEl.src = getAnimUrl(mKey) || '';
-      imgEl.style.background = '#101820';
       stCtrl.style.display = 'none';
+      if (isVid) {
+        imgEl.style.display = 'none';
+        imgEl.removeAttribute('src');
+        vidEl.style.display = 'block';
+        vidCtrl.style.display = 'flex';
+        const targetSrc = getAnimUrl(mKey);
+        if (vidEl.getAttribute('data-mkey') !== mKey || !vidEl.getAttribute('src')) {
+          vidEl.setAttribute('data-mkey', mKey);
+          vidEl.poster = getPosterUrl(mKey);
+          vidEl.src = targetSrc;
+        }
+        vidEl.playbackRate = lbPlaybackRate;
+        syncRateButtons();
+        if (fromUserGesture) {
+          vidEl.muted = false;
+          syncMuteButton(false);
+          const p = vidEl.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function() {
+              // 若浏览器策略阻止有声自动播，自动退回静音启动并突出“点击开声”按钮
+              vidEl.muted = true;
+              syncMuteButton(true);
+              const p2 = vidEl.play();
+              if (p2 && typeof p2.catch === 'function') p2.catch(function() {});
+            });
+          }
+        } else {
+          syncMuteButton(false);
+        }
+        requestCacheSingleVideo(mKey);
+      } else {
+        stopLightboxVideo();
+        vidEl.style.display = 'none';
+        vidCtrl.style.display = 'none';
+        imgEl.style.display = 'block';
+        imgEl.src = getAnimUrl(mKey) || '';
+        imgEl.style.background = '#101820';
+      }
     } else {
+      stopLightboxVideo();
+      vidEl.style.display = 'none';
+      vidCtrl.style.display = 'none';
+      imgEl.style.display = 'block';
       const cur = frames[lbStepIdx];
       imgEl.src = cur ? cur.u : '';
       imgEl.style.background = '#F4F6F8';
       stCtrl.style.display = 'block';
-      document.getElementById('lb-step-label').textContent = cur ? `第 ${lbStepIdx + 1}/${frames.length} 步 · ${cur.l}` : '暂无静图';
+      document.getElementById('lb-step-label').textContent = cur ? ('第 ' + (lbStepIdx + 1) + '/' + frames.length + ' 步 · ' + cur.l) : '暂无静图';
       const thumbsEl = document.getElementById('lb-thumbs');
-      thumbsEl.innerHTML = frames.map((fr, idx) => `
-        <button type="button" class="lb-thumb ${idx === lbStepIdx ? 'active' : ''}" data-lbidx="${idx}" aria-label="查看第${idx + 1}步">
-          <img src="${fr.u}" alt="${escHtml(fr.l)}">
-          <span class="lb-thumb-num">${idx + 1}</span>
-        </button>
-      `).join('');
-      thumbsEl.querySelectorAll('.lb-thumb').forEach(btn => {
-        btn.addEventListener('click', () => {
+      thumbsEl.innerHTML = frames.map(function(fr, idx) {
+        return '<button type="button" class="lb-thumb ' + (idx === lbStepIdx ? 'active' : '') + '" data-lbidx="' + idx + '" aria-label="查看第' + (idx + 1) + '步">'
+          + '<img src="' + fr.u + '" alt="' + escHtml(fr.l) + '">'
+          + '<span class="lb-thumb-num">' + (idx + 1) + '</span>'
+          + '</button>';
+      }).join('');
+      thumbsEl.querySelectorAll('.lb-thumb').forEach(function(btn) {
+        btn.addEventListener('click', function() {
           lbStepIdx = Number(btn.dataset.lbidx);
-          renderLightbox();
+          renderLightbox(false);
         });
       });
     }
 
-    document.getElementById('lb-muscle').innerHTML = `<span>🎯</span><span>目标肌群：${escHtml(lbEx.muscle)}</span>`;
-    document.getElementById('lb-rest').innerHTML = `<span>⏱</span><span>间隔提示：${escHtml(getRestTip(lbEx))}</span>`;
-    document.getElementById('lb-protect').innerHTML = `<b>🛡 动作要点与保护：</b>${escHtml(lbEx.protect)}`;
+    document.getElementById('lb-muscle').innerHTML = '<span>🎯</span><span>目标肌群：' + escHtml(lbEx.muscle) + '</span>';
+    document.getElementById('lb-rest').innerHTML = '<span>⏱</span><span>间隔提示：' + escHtml(getRestTip(lbEx)) + '</span>';
+    document.getElementById('lb-protect').innerHTML = '<b>🛡 动作要点与保护：</b>' + escHtml(lbEx.protect);
   }
 
   function syncModalLock() {
@@ -2288,10 +2527,14 @@
   function closeLightbox() {
     const mask = document.getElementById('lightbox-modal');
     if (mask) mask.classList.remove('show');
+    stopLightboxVideo();
     const imgEl = document.getElementById('lb-img');
     if (imgEl) imgEl.removeAttribute('src');
     lbEx = null;
     syncModalLock();
+    // 关闭灯箱后恢复视口内卡片视频静音预览
+    const content = document.getElementById('day-content');
+    if (activeTab === 'main' && content) observeAnimBoxes(content);
   }
 
   function closeModalById(id) {
@@ -2301,33 +2544,53 @@
   }
 
   function openLightbox(ex, mode, stepIdx) {
+    pauseAllCardVideos();
     lbEx = ex;
     lbMode = mode === 'static' ? 'static' : 'anim';
     lbStepIdx = typeof stepIdx === 'number' ? stepIdx : 0;
-    renderLightbox();
     document.getElementById('lightbox-modal').classList.add('show');
     syncModalLock();
+    renderLightbox(lbMode === 'anim');
   }
 
-  document.getElementById('lb-tab-anim').addEventListener('click', () => { lbMode = 'anim'; renderLightbox(); });
-  document.getElementById('lb-tab-static').addEventListener('click', () => { lbMode = 'static'; renderLightbox(); });
-  document.getElementById('lb-prev-btn').addEventListener('click', () => {
+  document.getElementById('lb-tab-anim').addEventListener('click', function() { lbMode = 'anim'; renderLightbox(true); });
+  document.getElementById('lb-tab-static').addEventListener('click', function() { lbMode = 'static'; renderLightbox(false); });
+  document.getElementById('lb-prev-btn').addEventListener('click', function() {
     if (!lbEx) return;
     const len = getStaticFrames(getMediaKey(lbEx)).length || 1;
     lbStepIdx = (lbStepIdx - 1 + len) % len;
-    renderLightbox();
+    renderLightbox(false);
   });
-  document.getElementById('lb-next-btn').addEventListener('click', () => {
+  document.getElementById('lb-next-btn').addEventListener('click', function() {
     if (!lbEx) return;
     const len = getStaticFrames(getMediaKey(lbEx)).length || 1;
     lbStepIdx = (lbStepIdx + 1) % len;
-    renderLightbox();
+    renderLightbox(false);
   });
+  document.querySelectorAll('.lb-rate-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      lbPlaybackRate = Number(btn.dataset.rate) || 1;
+      const vidEl = document.getElementById('lb-video');
+      if (vidEl) vidEl.playbackRate = lbPlaybackRate;
+      syncRateButtons();
+    });
+  });
+  document.getElementById('lb-mute-btn').addEventListener('click', function() {
+    const vidEl = document.getElementById('lb-video');
+    if (!vidEl) return;
+    vidEl.muted = !vidEl.muted;
+    syncMuteButton(false);
+    if (!vidEl.muted && vidEl.paused) {
+      const p = vidEl.play();
+      if (p && typeof p.catch === 'function') p.catch(function() {});
+    }
+  });
+  document.getElementById('lb-video').addEventListener('volumechange', function() { syncMuteButton(false); });
   document.getElementById('lb-close').addEventListener('click', closeLightbox);
-  document.getElementById('lightbox-modal').addEventListener('click', (e) => {
+  document.getElementById('lightbox-modal').addEventListener('click', function(e) {
     if (e.target.id === 'lightbox-modal') closeLightbox();
   });
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', function(e) {
     if (e.key !== 'Escape') return;
     if (document.getElementById('lightbox-modal').classList.contains('show')) closeLightbox();
     else if (document.getElementById('date-modal').classList.contains('show')) closeModalById('date-modal');
@@ -2389,29 +2652,40 @@
     if (activeTab === 'stats') renderStats();
   });
 
-  // 渲染通用媒体区（慢速动图视口按需播放，或 4张分解静图网格）
+  // 渲染通用媒体区（原声高清视频静音预览 / d1_4 动漫演示 / 4张分解静图网格）
   function buildMediaSectionHtml(ex, curMode) {
     const mKey = getMediaKey(ex);
     const frames = getStaticFrames(mKey);
     const exists = hasMedia(mKey);
+    const isVid = isVideoKey(mKey);
     if (curMode === 'hide' || !exists) {
-      return `<button class="link-btn" style="padding:2px 0;" data-act="zoom">▶ 查看慢速动图 / 4张分解静图</button>`;
+      return `<button class="link-btn" style="padding:2px 0;" data-act="zoom">▶ 查看${isVid ? '示范视频' : '动漫演示'} / 4张分解静图</button>`;
     }
     const toolbar = `
       <div class="media-toolbar">
         <div class="media-seg">
-          <button class="media-pill ${curMode === 'anim' ? 'active' : ''}" data-setm="anim" type="button">▶ 慢速动图</button>
+          <button class="media-pill ${curMode === 'anim' ? 'active' : ''}" data-setm="anim" type="button">${isVid ? '▶ 示范视频' : '▶ 动漫演示'}</button>
           <button class="media-pill ${curMode === 'static' ? 'active' : ''}" data-setm="static" type="button">🖼 静图(${frames.length}张)</button>
         </div>
-        <span class="media-hint">${curMode === 'anim' ? '进入可视区自动播放 · 点图放大' : '点任意帧放大'}</span>
+        <span class="media-hint">${curMode === 'anim' ? (isVid ? '点开听讲解 / 慢放' : '点图放大') : '点任意帧放大'}</span>
       </div>
     `;
     if (curMode === 'anim') {
       const posterSrc = getPosterUrl(mKey);
+      if (isVid) {
+        return `
+          ${toolbar}
+          <div class="ex-video-box" data-act="zoom" data-mkey="${escHtml(mKey)}">
+            <video poster="${posterSrc}" muted loop playsinline webkit-playsinline preload="none" data-src="${getAnimUrl(mKey)}"></video>
+            <span class="ex-video-badge">静音预览</span>
+            <span class="ex-img-zoom-hint">🔊 点开听讲解 / 慢放</span>
+          </div>
+        `;
+      }
       return `
         ${toolbar}
         <div class="ex-img-box" data-act="zoom" data-mkey="${escHtml(mKey)}">
-          <img src="${posterSrc}" data-state="poster" alt="${escHtml(ex.name)}" decoding="async">
+          <img src="${getAnimUrl(mKey)}" alt="${escHtml(ex.name)}" decoding="async">
           <span class="ex-img-zoom-hint">🔍 放大</span>
         </div>
       `;
@@ -2871,13 +3145,13 @@
       content.appendChild(headCard);
 
       // 批量操作与全局视图切换（同时作用于热身与正式动作）
-      const modeLabels = { anim: '▶ 慢速动图', static: '🖼 4图分解', hide: '🙈 已藏图' };
+      const modeLabels = { anim: '▶ 示范视频', static: '🖼 4图分解', hide: '🙈 已藏图' };
       const batchRow = document.createElement('div');
       batchRow.className = 'batch-row';
       batchRow.innerHTML = `
         <button class="batch-btn ok" id="btn-mark-all">✓ 全标已练</button>
         <button class="batch-btn" id="btn-clear-done">清空勾选</button>
-        <button class="batch-btn ${state.mediaMode !== 'hide' ? 'active-toggle' : ''}" id="btn-media-mode">${modeLabels[state.mediaMode] || '▶ 慢速动图'}</button>
+        <button class="batch-btn ${state.mediaMode !== 'hide' ? 'active-toggle' : ''}" id="btn-media-mode">${modeLabels[state.mediaMode] || '▶ 示范视频'}</button>
       `;
       batchRow.querySelector('#btn-mark-all').addEventListener('click', () => {
         getFormalExercises(dk).forEach(ex => { getLog(dk, ex.id, activeWeek).done = true; });
@@ -2895,7 +3169,7 @@
         const order = ['anim', 'static', 'hide'];
         state.mediaMode = order[(order.indexOf(state.mediaMode) + 1) % order.length];
         Object.keys(cardMediaOverride).forEach(k => delete cardMediaOverride[k]);
-        saveState(state.mediaMode === 'anim' ? '已切全部慢速动图' : (state.mediaMode === 'static' ? '已切4张分解静图' : '已隐藏图片'));
+        saveState(state.mediaMode === 'anim' ? '已切全部示范视频' : (state.mediaMode === 'static' ? '已切4张分解静图' : '已隐藏画面'));
         renderMain();
       });
       content.appendChild(batchRow);
@@ -2915,7 +3189,7 @@
           </div>
           ${warmupOpen ? `
             <div class="warmup-acc-body">
-              <div class="warmup-note-tip">已完整截取慢速动图与 4 张分解静图供练前参考，不设勾选框，也不计入打卡与进度统计。</div>
+              <div class="warmup-note-tip">已截取带教练原声示范视频与 4 张分解静图供练前参考（点开视频可听讲解或慢放），不计入打卡与进度统计。</div>
               <div id="warmup-cards-inner"></div>
             </div>
           ` : ''}
@@ -3199,6 +3473,7 @@
     `;
 
     document.getElementById('p-start').value = state.startMonday;
+    renderOfflineStatus();
   }
 
   // ---------- Tab / 主题 / 备份 ----------
@@ -3292,6 +3567,10 @@
     closeModalById('reset-modal');
     applyTheme();
     switchTab('main');
+  });
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) pauseAllCardVideos();
   });
 
   try {
