@@ -1007,6 +1007,11 @@
     align-items: flex-start;
     gap: 5px;
   }
+  /* 3 选 1 卡片三列切换布局 */
+  .variant-switch.cols-3 { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .variant-switch.cols-3 .variant-btn { padding: 5px 6px; }
+  .variant-switch.cols-3 .variant-btn .v-tag { font-size: 9.5px; }
+  .variant-switch.cols-3 .variant-btn .v-name { font-size: 11px; }
 
   .muscle-bar {
     margin-top: 7px;
@@ -1615,6 +1620,11 @@
   const MEDIA_META = {
     "d1_1": ["1.挺胸展开","2.弧线内夹","3.夹向大腿根","4.慢放还原"],
     "m_pecdeck": ["1.挺胸展开","2.弧线内夹","3.顶峰夹紧","4.慢放还原"],
+    "m_chestpress": ["1.沉肩起始位","2.沿轨前推","3.顶峰留微屈","4.慢放控肩"],
+    "m_tripush": ["1.贴靠背起始","2.大臂稳下压","3.底端收三头","4.慢放回高位"],
+    "m_pullover": ["1.大臂上举起","2.肘抵垫弧压","3.压至腰腹停","4.慢放不耸肩"],
+    "m_iso_row": ["1.胸贴垫前伸","2.贴身单臂拉","3.背阔顶峰收","4.慢放控肩胛"],
+    "m_lat_machine": ["1.高伸拉满背","2.沉肩分动拉","3.肘贴侧收紧","4.坐实慢还原"],
     "d1_2": ["1.挺胸下放位","2.收紧找胸感","3.虎口承重起","4.推起顶峰位"],
     "d1_3": ["1.顶垫起始","2.慢放下拉","3.底端拉伸","4.沿轨快推"],
     "d1_4": ["1.起始位(把位齐耳)","2.上推轨迹(收敛发力)","3.顶峰位(肘留微屈)","4.慢放控制(沉肩回耳)"],
@@ -1647,7 +1657,15 @@
   };
 
   // 坐姿器械推肩 (d1_4) 与固定器械对比动漫图保留循环动画，其余 29 项均为带原声 H.264 MP4 示范视频
-  const ANIME_ONLY_KEYS = { d1_4: true, m_pecdeck: true };
+  const ANIME_ONLY_KEYS = {
+    d1_4: true,
+    m_pecdeck: true,
+    m_chestpress: true,
+    m_tripush: true,
+    m_pullover: true,
+    m_iso_row: true,
+    m_lat_machine: true
+  };
   let videoObserver = null;
   let lbPlaybackRate = 1;
   let staticReady = false;
@@ -1983,27 +2001,55 @@
       },
       {
         id: 'd1_2', mediaKey: 'd1_2', name: '动作 2：平板杠铃卧推（主项）',
+        primaryShort: '平板杠铃卧推',
         muscle: '胸大肌整体（辅：前束 · 三头）',
         type: '主项', optional: false, isWarm: false, sets: '1热身+5正式×约10次', rest: 150,
-        protect: '小臂垂直地面定握距；拇指全握、下放虎口发力（别压掌根）；下放肘微内收、屁股贴稳凳面；新手可先 3~4 正式组，慢放快推。'
+        protect: '小臂垂直地面定握距；拇指全握、下放虎口发力（别压掌根）；下放肘微内收、屁股贴稳凳面；新手可先 3~4 正式组，慢放快推。',
+        alt: {
+          id: 'alt',
+          mediaKey: 'm_chestpress',
+          shortName: '坐姿平板推胸',
+          name: '动作 2：坐姿器械平板推胸（固定器械）',
+          type: '主项',
+          muscle: '胸大肌整体（辅：前束 · 三头｜固定轨迹更稳）',
+          sets: '1热身+5正式×约10次',
+          rest: 150,
+          protect: '注意选平板/水平推胸机（别选上斜机，避免与动作 3 重复）；座椅调至握把齐胸中线，下背与肩胛贴紧靠背沉肩挺胸，推起至手肘微屈不锁死，慢放感受胸肌拉伸。',
+          compareTip: '训练部位与平板杠铃卧推完全一致；无人保护、肩稳不足或卧推凳排队时优先选（注意选平板机，别选上斜机）。'
+        }
       },
       {
         id: 'd1_3', mediaKey: 'd1_3', name: '动作 3：上斜器械卧推',
+        isFixedMachine: true,
         muscle: '胸大肌上部（锁骨端）与中部',
         type: '复合', optional: false, isWarm: false, sets: '1适应+3正式×10~12次', rest: 120,
         protect: '对应靠窗带头枕 FORWARD 上斜机；下背主动顶紧靠垫防翻肋、不耸肩，肩紧可换下方斜握。'
       },
       {
-        id: 'd1_4', mediaKey: 'd1_4', name: '动作 4：坐姿器械推肩（固定器械替换）',
+        id: 'd1_4', mediaKey: 'd1_4', name: '动作 4：坐姿器械推肩',
+        isFixedMachine: true,
         muscle: '三角肌前中束 · 肱三头肌',
-        type: '固定替换', optional: false, isWarm: false, sets: '1适应+3正式×10~12次', rest: 120,
+        type: '复合', optional: false, isWarm: false, sets: '1适应+3正式×10~12次', rest: 120,
         protect: '对应靠柱无头枕 FORWARD 挂片推肩机；座椅调至起始把位在下巴~耳垂间；下背贴垫不滑屁股借胸推，顶端微屈不耸肩。'
       },
       {
         id: 'd1_5', mediaKey: 'd1_5', name: '动作 5：颈后绳索臂屈伸',
+        primaryShort: '颈后绳索臂屈伸',
         muscle: '肱三头肌长头',
         type: '收尾', optional: false, isWarm: false, sets: '3正式×10~12次', rest: 75,
-        protect: '滑轮调最低、背对器械；大臂内收贴头并抬高固定不前晃，无三头绳可换小直杆反手。'
+        protect: '滑轮调最低、背对器械；大臂内收贴头并抬高固定不前晃，无三头绳可换小直杆反手。',
+        alt: {
+          id: 'alt',
+          mediaKey: 'm_tripush',
+          shortName: '坐姿三头下压',
+          name: '动作 5：坐姿器械三头下压（固定器械）',
+          type: '收尾',
+          muscle: '肱三头肌整体与外侧头（长头拉伸弱于过顶版）',
+          sets: '3正式×10~12次',
+          rest: 75,
+          protect: '靠背贴紧、膝垫卡稳大腿防身体抬起；大臂固定身侧不前晃、手腕摆正，向下推至三头完全收紧停顿半秒，慢放回位不耸肩。',
+          compareTip: '偏三头整体与外侧头，长头拉伸弱于原版颈后过顶；无过顶三头机时选用（后续将补齐“坐姿过顶臂屈伸机”升级为 3 选 1）。'
+        }
       }
     ],
     D2: [
@@ -2021,15 +2067,41 @@
       },
       {
         id: 'd2_1', mediaKey: 'd2_1', name: '动作 1：绳索直臂下压',
+        primaryShort: '绳索直臂下压',
         muscle: '背阔肌整体与外沿',
         type: '激活主练', optional: false, isWarm: false, sets: '4×12~15次', rest: 75,
-        protect: '手腕微扣、肘略抬高，全程保持肩胛前引不后缩夹背；下压至 2/3 行程即止，压到底会松力。'
+        protect: '手腕微扣、肘略抬高，全程保持肩胛前引不后缩夹背；下压至 2/3 行程即止，压到底会松力。',
+        alt: {
+          id: 'alt',
+          mediaKey: 'm_pullover',
+          shortName: '背阔下拉机',
+          name: '动作 1：固定器械背阔下拉机（Pullover机）',
+          type: '激活主练',
+          muscle: '背阔肌整体与外沿（纯单关节肩伸）',
+          sets: '4×12~15次',
+          rest: 75,
+          protect: '系好安全带、座椅调至转轴齐肩关节；双肘抵紧滚垫而不是靠手硬掰，沿弧线向下压至腰腹侧感受背阔收紧，慢放还原不耸肩。',
+          compareTip: '动作与目标部位和原版直臂下压 100% 一致；部分健身房可能缺少这台专用机，缺机时优先练原版绳索直臂下压。'
+        }
       },
       {
         id: 'd2_2', mediaKey: 'd2_2', name: '动作 2：上斜凳单手坐姿划船',
+        primaryShort: '上斜凳单手划船',
         muscle: '背阔肌（反手偏下 / 正手偏完整）',
         type: '单侧复合', optional: false, isWarm: false, sets: '4×每侧12次', rest: 90,
-        protect: '支撑侧手肘全程抵凳向后对抗不松散；躯干保持中立位斜向下拉，避免过度侧屈旋转。'
+        protect: '支撑侧手肘全程抵凳向后对抗不松散；躯干保持中立位斜向下拉，避免过度侧屈旋转。',
+        alt: {
+          id: 'alt',
+          mediaKey: 'm_iso_row',
+          shortName: '分动单臂划船',
+          name: '动作 2：挂片分动式单臂划船机（固定器械）',
+          type: '单侧复合',
+          muscle: '单侧背阔肌（低位贴身轨迹）',
+          sets: '4×每侧12次',
+          rest: 90,
+          protect: '胸口紧贴靠垫、另一手扶稳架体防转体；握低位对握把手（别握高位宽把），手肘贴紧身侧向后下方拉至背阔顶峰，慢放控制肩胛前伸不塌胸。',
+          compareTip: '单侧独立挂片臂可逐侧发力纠正左右不均；务必握低位贴身把手，才能对齐原版背阔肌刺激。'
+        }
       },
       {
         id: 'd2_3', mediaKey: 'd2_3', name: '动作 3：引体向上（新手用跪姿辅助）',
@@ -2045,9 +2117,22 @@
       },
       {
         id: 'd2_5', mediaKey: 'd2_5', name: '动作 5：45°斜对握高位下拉',
+        primaryShort: '45°高位下拉',
         muscle: '背阔肌外沿 · 大圆肌外沿',
         type: '复合', optional: false, isWarm: false, sets: '4×10~12次', rest: 120,
-        protect: '选约 45° 把手，保持躯干中立（别后仰变划船）；吸满气垂直向下收紧，回放坐实不耸肩。'
+        protect: '选约 45° 把手，保持躯干中立（别后仰变划船）；吸满气垂直向下收紧，回放坐实不耸肩。',
+        alt: {
+          id: 'alt',
+          mediaKey: 'm_lat_machine',
+          shortName: '分动高位下拉',
+          name: '动作 5：挂片分动式高位下拉机（固定器械）',
+          type: '复合',
+          muscle: '背阔肌外沿 · 大圆肌外沿（固定分动弧线）',
+          sets: '4×10~12次',
+          rest: 120,
+          protect: '膝垫压实大腿、躯干保持中立不大幅后仰借力；先沉肩启动，沿器械弧线将双肘下拉至身侧收紧背阔外沿，顶端慢放拉满背但不松垮耸肩。',
+          compareTip: '分动式向外下方弧线与原版 45° 斜对握完全吻合，固定轨迹不易后仰变划船，更好找背部外沿发力感。'
+        }
       },
       {
         id: 'd2_6', mediaKey: 'd2_6', name: '动作 6：窄握杠铃 / 曲杆弯举',
@@ -2071,6 +2156,7 @@
       },
       {
         id: 'd3_1', mediaKey: 'd3_1', name: '动作 1：仰卧位髋内收（无器械换哥本哈根）',
+        isFixedMachine: true,
         muscle: '大腿内收肌 · 骨盆稳定',
         type: '功能主练', optional: false, isWarm: false, sets: '4×15~20次', rest: 75,
         protect: '离心打开时下腰紧贴靠垫严禁反弓翘腰；无器械改做小腿搭平凳的哥本哈根侧桥（身体成直线）。'
@@ -2124,18 +2210,29 @@
       },
       {
         id: 'd4_1', mediaKey: 'd4_1', name: '动作 1：坐姿反向飞鸟（蝴蝶机反坐）',
+        isFixedMachine: true,
         muscle: '三角肌后束（薄弱优先）',
         type: '孤立主练', optional: false, isWarm: false, sets: '4×12~15次', rest: 75,
         protect: '胸紧贴垫不后仰、手肘抬高不掉；向外延展发力、慢放快拉不放到顶松力；交替对握/反手。'
       },
       {
-        id: 'd4_2', mediaKey: 'd4_2', altMediaKey: 'd1_4',
-        primaryLabel: '原版：杠铃实力推(视频)', altLabel: '平替：坐姿器械推肩(动漫)',
-        altShort: '固定器械平替',
-        name: '动作 2：站姿杠铃实力推（主项｜可换推肩机）',
+        id: 'd4_2', mediaKey: 'd4_2', name: '动作 2：站姿杠铃实力推（主项）',
+        primaryShort: '站姿杠铃实力推',
         muscle: '三角肌前中束与整体 · 核心抗伸展',
         type: '主项', optional: false, isWarm: false, sets: '5×8~10次', rest: 150,
-        protect: '手腕摆正不后折、核心绷紧严禁反弓塌腰（可戴腰带）；下放至口鼻高度快推；新手可点击下方切「坐姿器械推肩」平替。'
+        protect: '手腕摆正不后折、核心绷紧严禁反弓塌腰（可戴腰带）；下放至口鼻高度快推，肩紧可改用坐姿器械推肩。',
+        alt: {
+          id: 'alt',
+          mediaKey: 'd1_4',
+          shortName: '坐姿器械推肩',
+          name: '动作 2：坐姿器械推肩（靠柱 FORWARD）',
+          type: '主项',
+          muscle: '三角肌前中束与整体 · 肱三头肌',
+          sets: '1适应+4正式×8~10次',
+          rest: 150,
+          protect: '对应靠柱无头枕 FORWARD 挂片推肩机；座椅调至起始把位在下巴~耳垂间，下背贴紧靠垫不滑屁股借胸推，顶端留微屈不耸肩；肩紧可换下方斜握。',
+          compareTip: '原计划指定平替；肩部与三头部位完全一致，坐姿靠背可大幅减轻腰部抗伸展压力，腰累或安全上重量时优先选。'
+        }
       },
       {
         id: 'd4_3', mediaKey: 'd4_3', name: '动作 3：仰卧绳索面拉',
@@ -2145,15 +2242,41 @@
       },
       {
         id: 'd4_4', mediaKey: 'd4_4', name: '动作 4：对握哑铃前平举',
+        primaryShort: '对握哑铃前平举',
         muscle: '三角肌前束（护肩对握）',
         type: '孤立', optional: false, isWarm: false, sets: '4×10~12次', rest: 75,
-        protect: '优先对握减少肩峰磨损；双脚踩稳、下放保持微挺胸不松肩，匀速流畅减少肌腱顿挫。'
+        protect: '优先对握减少肩峰磨损；双脚踩稳、下放保持微挺胸不松肩，匀速流畅减少肌腱顿挫。',
+        alt: {
+          id: 'alt',
+          mediaKey: 'd1_4',
+          shortName: '推肩机窄对握',
+          name: '动作 4：坐姿推肩机·窄对握（固定器械）',
+          type: '孤立/前束',
+          muscle: '三角肌前束为主（护肩窄对握｜辅：三头）',
+          sets: '4×10~12次',
+          rest: 75,
+          protect: '同用靠柱 FORWARD 挂片推肩机，改握下方窄对握把手；手肘朝正前方不外展，下背贴垫匀速推起，重点感受前束发力、顶部不耸肩。',
+          compareTip: '健身房少有专用前平举机，窄对握推肩发力集中在前束且护肩，但会连带消耗三头；若动作 2 已做推肩机，本项建议直接练原版哑铃前平举避免重复。'
+        }
       },
       {
         id: 'd4_5a', mediaKey: 'd1_5', name: '动作 5A（超级组）：颈后绳索臂屈伸',
+        primaryShort: '颈后绳索臂屈伸',
         muscle: '肱三头肌长头（做完无缝接 5B）',
         type: '超级组', optional: false, isWarm: false, sets: '4×10~12次', rest: 0,
-        protect: '低位滑轮，收紧腹肌不顶髋，大臂主动内收抬高固定，做完立刻转身接 5B。'
+        protect: '低位滑轮，收紧腹肌不顶髋，大臂主动内收抬高固定，做完立刻转身接 5B。',
+        alt: {
+          id: 'alt',
+          mediaKey: 'm_tripush',
+          shortName: '坐姿三头下压',
+          name: '动作 5A（超级组）：坐姿器械三头下压（固定器械）',
+          type: '超级组',
+          muscle: '肱三头肌整体与外侧头（做完无缝接 5B）',
+          sets: '4×10~12次',
+          rest: 0,
+          protect: '靠背贴紧、膝垫卡稳大腿；大臂固定身侧垂直下压至三头收紧，慢放不耸肩，做完立刻衔接 5B 二头弯举。',
+          compareTip: '偏三头整体与外侧头，长头拉伸弱于原版颈后过顶；无过顶三头机时选用（后续将补齐“坐姿过顶臂屈伸机”升级为 3 选 1）。'
+        }
       },
       {
         id: 'd4_5b', mediaKey: 'd4_5b', name: '动作 5B（超级组）：膝顶绳索二头弯举',
@@ -2208,12 +2331,13 @@
           if (!cur || typeof cur !== 'object') {
             st.logs[k] = { text: '', status: '', note: '', done: false, variant: 'primary' };
           } else {
+            const v = (cur.variant === 'alt' || cur.variant === 'alt2') ? cur.variant : 'primary';
             st.logs[k] = {
               text: typeof cur.text === 'string' ? cur.text : '',
               status: typeof cur.status === 'string' ? cur.status : '',
               note: typeof cur.note === 'string' ? cur.note : '',
               done: Boolean(cur.done),
-              variant: cur.variant === 'alt' ? 'alt' : 'primary'
+              variant: v
             };
           }
         });
@@ -2369,7 +2493,7 @@
   function getLog(dk, exId, wIdx) {
     const k = `${dk}_${exId}_w${wIdx}`;
     if (!state.logs[k]) state.logs[k] = { text: '', status: '', note: '', done: false, variant: 'primary' };
-    else if (state.logs[k].variant !== 'alt') state.logs[k].variant = 'primary';
+    else if (state.logs[k].variant !== 'alt' && state.logs[k].variant !== 'alt2') state.logs[k].variant = 'primary';
     return state.logs[k];
   }
 
@@ -2437,27 +2561,41 @@
     return (cardAltOverride[ex.id] && ex.altMediaKey) ? ex.altMediaKey : ex.mediaKey;
   }
 
-  // 解析动作当前展示方案（支持固定器械双方案对比，同时兼容热身与旧版 altMediaKey）
+  // 统一读取动作的固定器械备选列表（兼容单对象 alt 与未来多选 alts）
+  function getExerciseAlts(ex) {
+    if (!ex) return [];
+    if (Array.isArray(ex.alts)) return ex.alts.filter(a => a && a.mediaKey);
+    if (ex.alt && ex.alt.mediaKey) return [Object.assign({ id: ex.alt.id || 'alt' }, ex.alt)];
+    return [];
+  }
+
+  // 解析动作当前展示方案（支持 2 选 1 / 3 选 1，同时兼容热身与旧版 altMediaKey）
   function resolveExerciseView(ex, log) {
-    const hasAlt = Boolean(ex && ex.alt && ex.alt.mediaKey);
-    const isAlt = hasAlt && Boolean(log && log.variant === 'alt');
-    if (isAlt) {
+    const alts = getExerciseAlts(ex);
+    const hasAlt = alts.length > 0;
+    const reqVariant = (log && typeof log.variant === 'string') ? log.variant : 'primary';
+    const activeAlt = hasAlt ? alts.find(a => a.id === reqVariant) : null;
+    if (activeAlt) {
       return {
         isAlt: true,
         hasAlt: true,
-        mediaKey: ex.alt.mediaKey,
-        name: ex.alt.name || ex.name,
-        type: ex.alt.type || ex.type,
-        muscle: ex.alt.muscle || ex.muscle,
-        sets: ex.alt.sets || ex.sets,
-        rest: typeof ex.alt.rest === 'number' ? ex.alt.rest : ex.rest,
-        protect: ex.alt.protect || ex.protect,
-        compareTip: ex.alt.compareTip || ''
+        activeAlt,
+        alts,
+        mediaKey: activeAlt.mediaKey,
+        name: activeAlt.name || ex.name,
+        type: activeAlt.type || ex.type,
+        muscle: activeAlt.muscle || ex.muscle,
+        sets: activeAlt.sets || ex.sets,
+        rest: typeof activeAlt.rest === 'number' ? activeAlt.rest : ex.rest,
+        protect: activeAlt.protect || ex.protect,
+        compareTip: activeAlt.compareTip || ex.compareTip || ''
       };
     }
     return {
       isAlt: false,
       hasAlt,
+      activeAlt: null,
+      alts,
       mediaKey: getMediaKey(ex),
       name: ex.name,
       type: ex.type,
@@ -2465,7 +2603,7 @@
       sets: ex.sets,
       rest: ex.rest,
       protect: ex.protect,
-      compareTip: (ex && ex.alt && ex.alt.compareTip) ? ex.alt.compareTip : ''
+      compareTip: ex.compareTip || (hasAlt ? (alts[0].compareTip || '') : '')
     };
   }
 
@@ -2814,22 +2952,30 @@
     `;
   }
 
-  // 生成固定器械双方案对比切换栏（原版与固定器械同时可见、共用一次打卡）
+  // 生成固定器械多方案对比切换栏（原版与固定器械同时可见、共用一次打卡，支持 2 选 1 / 3 选 1）
   function buildVariantSwitchHtml(ex, log) {
-    if (!ex || !ex.alt || !ex.alt.mediaKey) return '';
-    const isAlt = Boolean(log && log.variant === 'alt');
+    const alts = getExerciseAlts(ex);
+    if (!alts.length) return '';
+    const reqVariant = (log && typeof log.variant === 'string') ? log.variant : 'primary';
+    const activeId = alts.some(a => a.id === reqVariant) ? reqVariant : 'primary';
     const primKind = isVideoKey(ex.mediaKey) ? '示范视频' : '动漫图';
-    const altKind = isVideoKey(ex.alt.mediaKey) ? '示范视频' : '动漫图';
+    const colsCls = alts.length >= 2 ? ' cols-3' : '';
+    const altBtns = alts.map(a => {
+      const aTag = a.tag || ('固定器械 · ' + (isVideoKey(a.mediaKey) ? '示范视频' : '动漫图'));
+      return `
+        <button type="button" class="variant-btn ${activeId === a.id ? 'active' : ''}" data-variant="${escHtml(a.id)}">
+          <span class="v-tag">${escHtml(aTag)}</span>
+          <span class="v-name">${escHtml(a.shortName || a.name)}</span>
+        </button>
+      `;
+    }).join('');
     return `
-      <div class="variant-switch" role="group" aria-label="动作方案切换">
-        <button type="button" class="variant-btn ${!isAlt ? 'active' : ''}" data-variant="primary">
+      <div class="variant-switch${colsCls}" role="group" aria-label="动作方案切换">
+        <button type="button" class="variant-btn ${activeId === 'primary' ? 'active' : ''}" data-variant="primary">
           <span class="v-tag">原版 · ${primKind}</span>
           <span class="v-name">${escHtml(ex.primaryShort || ex.name)}</span>
         </button>
-        <button type="button" class="variant-btn ${isAlt ? 'active' : ''}" data-variant="alt">
-          <span class="v-tag">固定器械 · ${altKind}</span>
-          <span class="v-name">${escHtml(ex.alt.shortName || ex.alt.name)}</span>
-        </button>
+        ${altBtns}
       </div>
     `;
   }
@@ -3390,7 +3536,11 @@
           const view = resolveExerciseView(ex, log);
           const tCls = view.type === '主项' ? 'main' : (view.type === '超级组' ? 'warn' : '');
           const curMode = cardMediaOverride[ex.id] || state.mediaMode;
-          const prevTag = (view.hasAlt && prev && prev.text) ? (prev.variant === 'alt' ? '[固定器械] ' : '[原版] ') : '';
+          let prevTag = '';
+          if (view.hasAlt && prev && prev.text) {
+            const prevAlt = view.alts.find(a => a.id === prev.variant);
+            prevTag = prevAlt ? `[固定·${prevAlt.shortName || prevAlt.name}] ` : '[原版] ';
+          }
 
           const card = document.createElement('div');
           card.className = `ex-card ${log.done ? 'is-done' : ''}`;
@@ -3406,7 +3556,7 @@
                   <span class="badge ${log.done ? 'ok' : 'todo'}">${log.done ? '已练' : '未练'}</span>
                 </div>
                 <div class="ex-meta">
-                  ${view.isAlt ? '<span class="badge machine">固定器械</span>' : ''}
+                  ${(view.isAlt || ex.isFixedMachine) ? '<span class="badge machine">固定器械</span>' : ''}
                   <span class="badge ${tCls}">${escHtml(view.type)}</span>
                   <span><b>${escHtml(view.sets)}</b></span>
                 </div>
@@ -3444,10 +3594,12 @@
           `;
 
           card.querySelectorAll('[data-variant]').forEach(b => b.addEventListener('click', () => {
-            const nextVariant = b.dataset.variant === 'alt' ? 'alt' : 'primary';
+            const raw = b.dataset.variant;
+            const chosen = view.alts.find(a => a.id === raw);
+            const nextVariant = chosen ? chosen.id : 'primary';
             if (log.variant === nextVariant) return;
             log.variant = nextVariant;
-            saveState(nextVariant === 'alt' ? ('已切：固定器械 · ' + ex.alt.shortName) : ('已切：原版 · ' + (ex.primaryShort || ex.name)));
+            saveState(chosen ? ('已切：固定器械 · ' + (chosen.shortName || chosen.name)) : ('已切：原版 · ' + (ex.primaryShort || ex.name)));
             renderMain();
           }));
 

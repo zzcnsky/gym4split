@@ -12,8 +12,8 @@
 
 ## 技术架构
 - 纯静态网页（HTML / CSS / 原生 JS），零后端、零外部依赖
-- 独立媒体文件：`media/v/*.mp4`（29 个原声视频，约 47.5 MB）、`media/a/d1_4.webp`（动漫平替）、`media/s/*.jpg`（120 张分解静图，兼作封面占位）
-- 离线缓存：`manifest.webmanifest` + `sw.js`（Service Worker v2，完整支持 iOS Safari 所需的视频 `Range 206 Partial Content` 分片响应）
+- 独立媒体文件：`media/v/*.mp4`（29 个原声视频，约 47.5 MB）、`media/a/*.webp`（7 个动漫演示动图）、`media/s/*.jpg`（144 张分解静图，兼作封面占位）
+- 离线缓存：`manifest.webmanifest` + `sw.js`（Service Worker v4，完整支持 iOS Safari 所需的视频 `Range 206 Partial Content` 分片响应）
 - 本地数据存储：浏览器 `localStorage`（沿用键名 `gym4split_v5_state`，兼容旧版备份）
 
 ## 本地运行方法
@@ -34,5 +34,5 @@ npx serve .
 - 针对 iOS Safari / QuickLook 本地 HTML 限制及 iOS 26 底部固定栏行为完成核查，已采用离线网页版方案与相对路径部署；针对 iOS Safari 离线播放视频需 `206 Partial Content` 响应的问题，已在 `sw.js` 中实现 `Range` 切片返回。
 
 ## 已完成与待办
-- 已完成：29 个动作原声示范视频精准截取与转码、卡片静音预览与灯箱有声+慢放播放器、Service Worker `Range 206` 离线缓存、清理 29 个旧 WebP。
-- 待办：推送更新到 GitHub Pages 并完成线上视频分片访问验证。
+- 已完成：29 个动作原声示范视频精准截取与转码、卡片静音预览与灯箱有声+慢放播放器、Service Worker `Range 206` 离线缓存、固定器械双方案对比第 1 批（9 张切换卡 + 4 张固有固定器械徽章 + 多选 `alts` 数据结构）。
+- 待办：等画图额度恢复后补齐剩余 9 个动作（11 张动漫图），并将 `d1_5` / `d4_5a` / `d3_2` / `d3_4` 升级为 `3 选 1` 对比卡。
