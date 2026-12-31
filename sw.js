@@ -1,5 +1,5 @@
 /* 4分化训练打卡表 - 离线缓存 Service Worker（含 iOS Safari Range 206 视频切片支持） */
-const CACHE_NAME = 'gym4split-pwa-v2';
+const CACHE_NAME = 'gym4split-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',

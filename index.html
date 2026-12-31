@@ -356,6 +356,7 @@
   .badge.bad { background: var(--bad-bg); color: var(--bad-text); }
   .badge.main { background: #FBE9DC; color: #9A4117; }
   [data-theme="dark"] .badge.main { background: #3D2315; color: #F7AE82; }
+  .badge.machine { background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent); }
   .badge.todo { background: transparent; color: var(--muted); border: 1px solid var(--amber); }
 
   /* 周小结 */
@@ -953,6 +954,60 @@
     color: var(--accent-text);
   }
 
+  /* 固定器械双方案对比切换栏 */
+  .variant-switch {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 11px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .variant-btn {
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    text-align: left;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .variant-btn .v-tag { font-size: 10px; font-weight: 700; opacity: 0.85; line-height: 1.1; }
+  .variant-btn .v-name { font-size: 12px; font-weight: 800; line-height: 1.2; color: var(--text); }
+  .variant-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+  .variant-btn.active .v-name { color: inherit; }
+  [data-theme="dark"] .variant-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0E151B;
+  }
+  .compare-bar {
+    margin-top: 6px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px dashed var(--accent);
+    color: var(--accent-text);
+    font-size: 11.5px;
+    line-height: 1.42;
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
   .muscle-bar {
     margin-top: 7px;
     padding: 5px 9px;
@@ -1364,6 +1419,7 @@
     .ex-inputs { grid-template-columns: 1fr 96px; }
     .cardio-row { grid-template-columns: repeat(4, 40px) 1fr; }
     .batch-row { grid-template-columns: 1fr 1fr 1.15fr; }
+    .variant-btn .v-name { font-size: 11.5px; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
     .lightbox-mask { align-items: flex-start; overflow-y: auto; }
@@ -1558,6 +1614,7 @@
   // 仅保留轻量的步骤标签元数据，图片与动图直接走相对路径并由 Service Worker 离线缓存
   const MEDIA_META = {
     "d1_1": ["1.挺胸展开","2.弧线内夹","3.夹向大腿根","4.慢放还原"],
+    "m_pecdeck": ["1.挺胸展开","2.弧线内夹","3.顶峰夹紧","4.慢放还原"],
     "d1_2": ["1.挺胸下放位","2.收紧找胸感","3.虎口承重起","4.推起顶峰位"],
     "d1_3": ["1.顶垫起始","2.慢放下拉","3.底端拉伸","4.沿轨快推"],
     "d1_4": ["1.起始位(把位齐耳)","2.上推轨迹(收敛发力)","3.顶峰位(肘留微屈)","4.慢放控制(沉肩回耳)"],
@@ -1589,8 +1646,8 @@
     "d4_w3": ["1.俯卧垂臂","2.拇指朝上Y","3.抬高屈肘","4.保持前推"]
   };
 
-  // 仅坐姿器械推肩动漫平替 (d1_4) 保留循环动画，其余 29 项均为带原声 H.264 MP4 示范视频
-  const ANIME_ONLY_KEYS = { d1_4: true };
+  // 坐姿器械推肩 (d1_4) 与固定器械对比动漫图保留循环动画，其余 29 项均为带原声 H.264 MP4 示范视频
+  const ANIME_ONLY_KEYS = { d1_4: true, m_pecdeck: true };
   let videoObserver = null;
   let lbPlaybackRate = 1;
   let staticReady = false;
@@ -1907,10 +1964,22 @@
         protect: '臀部撅高呈倒V，前后斜向推激活肩胛；脚往前迈增难度，只做激活别力竭。'
       },
       {
-        id: 'd1_1', mediaKey: 'd1_1', name: '动作 1：高位绳索夹胸（可蝴蝶机平替）',
+        id: 'd1_1', mediaKey: 'd1_1', name: '动作 1：高位绳索夹胸',
+        primaryShort: '高位绳索夹胸',
         muscle: '胸大肌中下部及外沿',
         type: '预疲劳', optional: false, isWarm: false, sets: '1适应+3正式×12次', rest: 75,
-        protect: '站绳索垂直位略偏里（别往前站太多）；全程挺胸夹向大腿根，可用蝴蝶机正坐平替。'
+        protect: '站绳索垂直位略偏里（别往前站太多）；全程挺胸夹向大腿根，感受胸肌主动收缩。',
+        alt: {
+          mediaKey: 'm_pecdeck',
+          shortName: '蝴蝶机夹胸',
+          name: '动作 1：蝴蝶机夹胸（固定器械）',
+          type: '预疲劳',
+          muscle: '胸大肌中下部与内侧（固定轨迹更稳）',
+          sets: '1适应+3正式×12次',
+          rest: 75,
+          protect: '对应 Royal Rise 蝴蝶机正坐；座椅调至握把与胸中下部齐平、臂杆档位调到肩前无过度拉扯感；全程挺胸沉肩贴紧靠背，微屈肘按弧线夹向胸前停顿 1 秒，慢放回位不卸力。',
+          compareTip: '对应 Royal Rise 蝴蝶机正坐；轨迹固定更易找胸肌夹紧感，绳索排队或肩稳不足时优先选。'
+        }
       },
       {
         id: 'd1_2', mediaKey: 'd1_2', name: '动作 2：平板杠铃卧推（主项）',
@@ -2137,13 +2206,14 @@
           const k = `${dk}_${ex.id}_w${w}`;
           const cur = st.logs[k];
           if (!cur || typeof cur !== 'object') {
-            st.logs[k] = { text: '', status: '', note: '', done: false };
+            st.logs[k] = { text: '', status: '', note: '', done: false, variant: 'primary' };
           } else {
             st.logs[k] = {
               text: typeof cur.text === 'string' ? cur.text : '',
               status: typeof cur.status === 'string' ? cur.status : '',
               note: typeof cur.note === 'string' ? cur.note : '',
-              done: Boolean(cur.done)
+              done: Boolean(cur.done),
+              variant: cur.variant === 'alt' ? 'alt' : 'primary'
             };
           }
         });
@@ -2218,7 +2288,7 @@
   const cardMediaOverride = {}; // ex.id -> 'anim' | 'static'
   const cardAltOverride = {};   // ex.id -> boolean
 
-  let lbEx = null, lbMode = 'anim', lbStepIdx = 0;
+  let lbEx = null, lbView = null, lbMode = 'anim', lbStepIdx = 0;
 
   function saveState(msg) {
     if (!storageAvailable) {
@@ -2298,7 +2368,8 @@
 
   function getLog(dk, exId, wIdx) {
     const k = `${dk}_${exId}_w${wIdx}`;
-    if (!state.logs[k]) state.logs[k] = { text: '', status: '', note: '', done: false };
+    if (!state.logs[k]) state.logs[k] = { text: '', status: '', note: '', done: false, variant: 'primary' };
+    else if (state.logs[k].variant !== 'alt') state.logs[k].variant = 'primary';
     return state.logs[k];
   }
 
@@ -2366,6 +2437,38 @@
     return (cardAltOverride[ex.id] && ex.altMediaKey) ? ex.altMediaKey : ex.mediaKey;
   }
 
+  // 解析动作当前展示方案（支持固定器械双方案对比，同时兼容热身与旧版 altMediaKey）
+  function resolveExerciseView(ex, log) {
+    const hasAlt = Boolean(ex && ex.alt && ex.alt.mediaKey);
+    const isAlt = hasAlt && Boolean(log && log.variant === 'alt');
+    if (isAlt) {
+      return {
+        isAlt: true,
+        hasAlt: true,
+        mediaKey: ex.alt.mediaKey,
+        name: ex.alt.name || ex.name,
+        type: ex.alt.type || ex.type,
+        muscle: ex.alt.muscle || ex.muscle,
+        sets: ex.alt.sets || ex.sets,
+        rest: typeof ex.alt.rest === 'number' ? ex.alt.rest : ex.rest,
+        protect: ex.alt.protect || ex.protect,
+        compareTip: ex.alt.compareTip || ''
+      };
+    }
+    return {
+      isAlt: false,
+      hasAlt,
+      mediaKey: getMediaKey(ex),
+      name: ex.name,
+      type: ex.type,
+      muscle: ex.muscle,
+      sets: ex.sets,
+      rest: ex.rest,
+      protect: ex.protect,
+      compareTip: (ex && ex.alt && ex.alt.compareTip) ? ex.alt.compareTip : ''
+    };
+  }
+
   function fmtSec(sec) {
     const n = Math.max(0, Number(sec) || 0);
     if (n === 0) return '不休息';
@@ -2384,19 +2487,20 @@
     return { list: [ex], idx: 0 };
   }
 
-  function getRestTip(ex, idx, list) {
+  function getRestTip(ex, idx, list, overrideRest) {
     const ctx = (Array.isArray(list) && typeof idx === 'number') ? { list, idx } : findExList(ex);
     const isLast = ctx.idx === ctx.list.length - 1;
+    const restSec = typeof overrideRest === 'number' ? overrideRest : ex.rest;
     if (ex.isWarm) {
-      return `组间休 ${fmtSec(ex.rest)} · ${isLast ? '换正式训练前休 1~2分钟' : '换下项热身休 30~45秒'}`;
+      return `组间休 ${fmtSec(restSec)} · ${isLast ? '换正式训练前休 1~2分钟' : '换下项热身休 30~45秒'}`;
     }
-    if (ex.rest === 0) {
+    if (restSec === 0) {
       return '无缝衔接 5B（不休息） · 5A+5B 做完一轮休 1分30秒';
     }
     const nextHint = isLast
       ? '本日收尾动作，练完拉伸放松'
-      : (ex.rest >= 120 ? '换下个动作休 2~3分钟' : '换下个动作休 1.5~2分钟');
-    return `组间休 ${fmtSec(ex.rest)} · ${nextHint}`;
+      : (restSec >= 120 ? '换下个动作休 2~3分钟' : '换下个动作休 1.5~2分钟');
+    return `组间休 ${fmtSec(restSec)} · ${nextHint}`;
   }
 
   // ---------- 大图/原声视频灯箱（支持 0.5× 慢放、开声讲解与 4 张分解静图切换） ----------
@@ -2430,15 +2534,16 @@
 
   function renderLightbox(fromUserGesture) {
     if (!lbEx) return;
-    const useAlt = Boolean(cardAltOverride[lbEx.id] && lbEx.altMediaKey);
-    const mKey = getMediaKey(lbEx);
+    const view = lbView || resolveExerciseView(lbEx, null);
+    const useAltMedia = Boolean(cardAltOverride[lbEx.id] && lbEx.altMediaKey);
+    const mKey = view.hasAlt ? view.mediaKey : getMediaKey(lbEx);
     const isVid = isVideoKey(mKey);
     const frames = getStaticFrames(mKey);
     if (lbStepIdx >= frames.length) lbStepIdx = 0;
     if (lbStepIdx < 0) lbStepIdx = 0;
 
-    const lbSub = lbEx.altMediaKey ? (useAlt ? (lbEx.altShort || lbEx.altLabel || '') : (lbEx.primaryShort || '')) : '';
-    document.getElementById('lb-title').textContent = lbSub ? (lbEx.name + ' · ' + lbSub) : lbEx.name;
+    const lbSub = (!view.hasAlt && lbEx.altMediaKey) ? (useAltMedia ? (lbEx.altShort || lbEx.altLabel || '') : (lbEx.primaryShort || '')) : '';
+    document.getElementById('lb-title').textContent = lbSub ? (view.name + ' · ' + lbSub) : view.name;
     const tabAnim = document.getElementById('lb-tab-anim');
     tabAnim.textContent = isVid ? '▶ 示范视频' : '▶ 动漫演示';
     tabAnim.classList.toggle('active', lbMode === 'anim');
@@ -2514,9 +2619,9 @@
       });
     }
 
-    document.getElementById('lb-muscle').innerHTML = '<span>🎯</span><span>目标肌群：' + escHtml(lbEx.muscle) + '</span>';
-    document.getElementById('lb-rest').innerHTML = '<span>⏱</span><span>间隔提示：' + escHtml(getRestTip(lbEx)) + '</span>';
-    document.getElementById('lb-protect').innerHTML = '<b>🛡 动作要点与保护：</b>' + escHtml(lbEx.protect);
+    document.getElementById('lb-muscle').innerHTML = '<span>🎯</span><span>目标肌群：' + escHtml(view.muscle) + '</span>';
+    document.getElementById('lb-rest').innerHTML = '<span>⏱</span><span>间隔提示：' + escHtml(getRestTip(lbEx, undefined, undefined, view.rest)) + '</span>';
+    document.getElementById('lb-protect').innerHTML = '<b>🛡 动作要点与保护：</b>' + escHtml(view.protect);
   }
 
   function syncModalLock() {
@@ -2531,6 +2636,7 @@
     const imgEl = document.getElementById('lb-img');
     if (imgEl) imgEl.removeAttribute('src');
     lbEx = null;
+    lbView = null;
     syncModalLock();
     // 关闭灯箱后恢复视口内卡片视频静音预览
     const content = document.getElementById('day-content');
@@ -2543,9 +2649,10 @@
     syncModalLock();
   }
 
-  function openLightbox(ex, mode, stepIdx) {
+  function openLightbox(ex, mode, stepIdx, view) {
     pauseAllCardVideos();
     lbEx = ex;
+    lbView = view || resolveExerciseView(ex, null);
     lbMode = mode === 'static' ? 'static' : 'anim';
     lbStepIdx = typeof stepIdx === 'number' ? stepIdx : 0;
     document.getElementById('lightbox-modal').classList.add('show');
@@ -2557,13 +2664,15 @@
   document.getElementById('lb-tab-static').addEventListener('click', function() { lbMode = 'static'; renderLightbox(false); });
   document.getElementById('lb-prev-btn').addEventListener('click', function() {
     if (!lbEx) return;
-    const len = getStaticFrames(getMediaKey(lbEx)).length || 1;
+    const activeKey = (lbView && lbView.hasAlt) ? lbView.mediaKey : getMediaKey(lbEx);
+    const len = getStaticFrames(activeKey).length || 1;
     lbStepIdx = (lbStepIdx - 1 + len) % len;
     renderLightbox(false);
   });
   document.getElementById('lb-next-btn').addEventListener('click', function() {
     if (!lbEx) return;
-    const len = getStaticFrames(getMediaKey(lbEx)).length || 1;
+    const activeKey = (lbView && lbView.hasAlt) ? lbView.mediaKey : getMediaKey(lbEx);
+    const len = getStaticFrames(activeKey).length || 1;
     lbStepIdx = (lbStepIdx + 1) % len;
     renderLightbox(false);
   });
@@ -2652,9 +2761,10 @@
     if (activeTab === 'stats') renderStats();
   });
 
-  // 渲染通用媒体区（原声高清视频静音预览 / d1_4 动漫演示 / 4张分解静图网格）
-  function buildMediaSectionHtml(ex, curMode) {
-    const mKey = getMediaKey(ex);
+  // 渲染通用媒体区（原声高清视频静音预览 / 动漫演示 / 4张分解静图网格）
+  function buildMediaSectionHtml(ex, curMode, overrideMediaKey, displayName) {
+    const mKey = overrideMediaKey || getMediaKey(ex);
+    const altTitle = displayName || ex.name;
     const frames = getStaticFrames(mKey);
     const exists = hasMedia(mKey);
     const isVid = isVideoKey(mKey);
@@ -2685,7 +2795,7 @@
       return `
         ${toolbar}
         <div class="ex-img-box" data-act="zoom" data-mkey="${escHtml(mKey)}">
-          <img src="${getAnimUrl(mKey)}" alt="${escHtml(ex.name)}" decoding="async">
+          <img src="${getAnimUrl(mKey)}" alt="${escHtml(altTitle)}" decoding="async">
           <span class="ex-img-zoom-hint">🔍 放大</span>
         </div>
       `;
@@ -2704,6 +2814,26 @@
     `;
   }
 
+  // 生成固定器械双方案对比切换栏（原版与固定器械同时可见、共用一次打卡）
+  function buildVariantSwitchHtml(ex, log) {
+    if (!ex || !ex.alt || !ex.alt.mediaKey) return '';
+    const isAlt = Boolean(log && log.variant === 'alt');
+    const primKind = isVideoKey(ex.mediaKey) ? '示范视频' : '动漫图';
+    const altKind = isVideoKey(ex.alt.mediaKey) ? '示范视频' : '动漫图';
+    return `
+      <div class="variant-switch" role="group" aria-label="动作方案切换">
+        <button type="button" class="variant-btn ${!isAlt ? 'active' : ''}" data-variant="primary">
+          <span class="v-tag">原版 · ${primKind}</span>
+          <span class="v-name">${escHtml(ex.primaryShort || ex.name)}</span>
+        </button>
+        <button type="button" class="variant-btn ${isAlt ? 'active' : ''}" data-variant="alt">
+          <span class="v-tag">固定器械 · ${altKind}</span>
+          <span class="v-name">${escHtml(ex.alt.shortName || ex.alt.name)}</span>
+        </button>
+      </div>
+    `;
+  }
+
   // 生成双动作/平替切换栏（与主项平替一致的双按钮样式）
   function buildSwapBarHtml(ex) {
     if (!ex || !ex.altMediaKey) return '';
@@ -2716,7 +2846,7 @@
     `;
   }
 
-  function bindCardMediaEvents(card, ex, curMode) {
+  function bindCardMediaEvents(card, ex, curMode, view) {
     card.querySelectorAll('[data-setm]').forEach(b => b.addEventListener('click', (e) => {
       e.stopPropagation();
       cardMediaOverride[ex.id] = b.dataset.setm;
@@ -2727,9 +2857,9 @@
       renderMain();
     }));
     const zEl = card.querySelector('[data-act="zoom"]');
-    if (zEl) zEl.addEventListener('click', () => openLightbox(ex, curMode === 'static' ? 'static' : 'anim', 0));
+    if (zEl) zEl.addEventListener('click', () => openLightbox(ex, curMode === 'static' ? 'static' : 'anim', 0, view));
     card.querySelectorAll('[data-stzoom]').forEach(el => el.addEventListener('click', () => {
-      openLightbox(ex, 'static', Number(el.dataset.stzoom));
+      openLightbox(ex, 'static', Number(el.dataset.stzoom), view);
     }));
   }
 
@@ -3257,11 +3387,14 @@
         filtered.forEach(ex => {
           const log = getLog(dk, ex.id, activeWeek);
           const prev = activeWeek > 0 ? getLog(dk, ex.id, activeWeek - 1) : null;
-          const tCls = ex.type === '主项' ? 'main' : (ex.type === '超级组' ? 'warn' : '');
+          const view = resolveExerciseView(ex, log);
+          const tCls = view.type === '主项' ? 'main' : (view.type === '超级组' ? 'warn' : '');
           const curMode = cardMediaOverride[ex.id] || state.mediaMode;
+          const prevTag = (view.hasAlt && prev && prev.text) ? (prev.variant === 'alt' ? '[固定器械] ' : '[原版] ') : '';
 
           const card = document.createElement('div');
           card.className = `ex-card ${log.done ? 'is-done' : ''}`;
+          card.dataset.exid = ex.id;
           card.innerHTML = `
             <div class="ex-top">
               <button class="check-btn ${log.done ? 'checked' : ''}" data-act="toggle-done" aria-label="勾选">
@@ -3269,28 +3402,32 @@
               </button>
               <div class="ex-info">
                 <div class="ex-title-row">
-                  <div class="ex-name">${escHtml(ex.name)}</div>
+                  <div class="ex-name">${escHtml(view.name)}</div>
                   <span class="badge ${log.done ? 'ok' : 'todo'}">${log.done ? '已练' : '未练'}</span>
                 </div>
                 <div class="ex-meta">
-                  <span class="badge ${tCls}">${escHtml(ex.type)}</span>
-                  <span><b>${escHtml(ex.sets)}</b></span>
+                  ${view.isAlt ? '<span class="badge machine">固定器械</span>' : ''}
+                  <span class="badge ${tCls}">${escHtml(view.type)}</span>
+                  <span><b>${escHtml(view.sets)}</b></span>
                 </div>
               </div>
             </div>
 
-            ${buildMediaSectionHtml(ex, curMode)}
+            ${buildVariantSwitchHtml(ex, log)}
+
+            ${buildMediaSectionHtml(ex, curMode, view.hasAlt ? view.mediaKey : undefined, view.name)}
 
             ${buildSwapBarHtml(ex)}
 
-            <div class="muscle-bar"><span>🎯</span><span>目标肌群：${escHtml(ex.muscle)}</span></div>
-            <div class="rest-tip-bar"><span>⏱</span><span>间隔提示：${escHtml(getRestTip(ex, list.indexOf(ex), list))}</span></div>
-            <div class="protect-box"><b>🛡 要点与保护：</b>${escHtml(ex.protect)}</div>
+            ${view.compareTip ? `<div class="compare-bar"><span>⇄</span><span><b>双方案对比：</b>${escHtml(view.compareTip)}</span></div>` : ''}
+            <div class="muscle-bar"><span>🎯</span><span>目标肌群：${escHtml(view.muscle)}</span></div>
+            <div class="rest-tip-bar"><span>⏱</span><span>间隔提示：${escHtml(getRestTip(ex, list.indexOf(ex), list, view.rest))}</span></div>
+            <div class="protect-box"><b>🛡 要点与保护：</b>${escHtml(view.protect)}</div>
 
             <div class="ex-body">
               ${activeWeek > 0 ? `
                 <div class="prev-row">
-                  <span>上周 W${activeWeek}：<b>${prev && prev.text ? escHtml(prev.text) : '未记录'}</b> ${prev && prev.status ? escHtml(prev.status) : ''}</span>
+                  <span>上周 W${activeWeek}：<b>${prev && prev.text ? escHtml(prevTag + prev.text) : '未记录'}</b> ${prev && prev.status ? escHtml(prev.status) : ''}</span>
                   ${prev && prev.text ? '<button class="copy-btn" data-act="copy">照搬</button>' : ''}
                 </div>
               ` : ''}
@@ -3306,6 +3443,14 @@
             </div>
           `;
 
+          card.querySelectorAll('[data-variant]').forEach(b => b.addEventListener('click', () => {
+            const nextVariant = b.dataset.variant === 'alt' ? 'alt' : 'primary';
+            if (log.variant === nextVariant) return;
+            log.variant = nextVariant;
+            saveState(nextVariant === 'alt' ? ('已切：固定器械 · ' + ex.alt.shortName) : ('已切：原版 · ' + (ex.primaryShort || ex.name)));
+            renderMain();
+          }));
+
           card.querySelector('[data-act="toggle-done"]').addEventListener('click', () => {
             log.done = !log.done;
             const ap = getDayProgress(dk, activeWeek);
@@ -3319,7 +3464,7 @@
             renderMain();
           });
 
-          bindCardMediaEvents(card, ex, curMode);
+          bindCardMediaEvents(card, ex, curMode, view);
 
           const cBtn = card.querySelector('[data-act="copy"]');
           if (cBtn) cBtn.addEventListener('click', () => { log.text = prev.text; saveState('已照搬上周重量'); renderMain(); });
